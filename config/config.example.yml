@@ -1,0 +1,14 @@
+app:
+  name: GoMallApp
+  port: :3000
+
+database:
+  host: <DB-HOST>
+  port: 3306
+  user: <DB-USER>
+  password: <DB-PASSWORD>
+  name: go_mall_db
+  maxidleconns: 10
+  maxopenconns: 100
+
+
