@@ -1,658 +1,889 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="nanom">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>GoMall · 登录与待办</title>
-<style>
-  body { margin: 0; background: #f5f6f8; color: #1f2328;
-         font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
-  header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: #111827; color: #fff; }
-  header h1 { margin: 0; font-size: 15px; font-weight: 600; }
-  header .who { font-size: 12px; color: #9ca3af; }
-  header .spacer { flex: 1; }
-  header button { background: transparent; color: #fff; border-color: #374151; }
-  main { max-width: 860px; margin: 18px auto 40px; padding: 0 14px; display: grid; gap: 14px; }
-  .card { background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; padding: 16px; }
-  .card h2 { margin: 0 0 12px; font-size: 14px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  input, button { font: inherit; }
-  input { padding: 7px 9px; border: 1px solid #e3e6ea; border-radius: 6px; min-width: 0; }
-  input:focus { outline: 2px solid #bfdbfe; border-color: #2563eb; }
-  button { padding: 7px 14px; border: 1px solid transparent; border-radius: 6px;
-           background: #2563eb; color: #fff; cursor: pointer; white-space: nowrap; }
-  button.ghost { background: #fff; color: #1f2328; border-color: #e3e6ea; }
-  button.danger { background: #fff; color: #b91c1c; border-color: #fecaca; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tabs button { background: #fff; color: #6b7280; border-color: #e3e6ea; }
-  .tabs button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-  .msg { margin-top: 10px; padding: 8px 10px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
-  .msg.ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-  .msg.err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-  .msg:empty { display: none; }
-  table.kv { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-  table.kv td { padding: 5px 0; border-bottom: 1px dashed #e3e6ea; }
-  table.kv td:first-child { width: 90px; color: #6b7280; }
-  .todo { display: grid; gap: 6px; padding: 10px; margin-bottom: 8px;
-          border: 1px solid #e3e6ea; border-radius: 8px; }
-  .todo .head { display: flex; align-items: center; gap: 8px; }
-  .todo .title { flex: 1; word-break: break-all; }
-  .todo.done .title { text-decoration: line-through; color: #9ca3af; }
-  .todo .id { color: #9ca3af; font-size: 12px; white-space: nowrap; }
-  .todo .row input { flex: 1; }
-  .hint { color: #6b7280; font-size: 12px; }
-  [hidden] { display: none !important; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoMall · 我的待办</title>
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem('gomall_theme') || 'nanom';
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #211e28; --surface: #2c2834; --raised: #37323f; --field: #25222c;
+      --ink: #f7f0ec; --muted: #c5b9c8; --quiet: #b0a3b5; --line: #514956;
+      --primary: #f4acc1; --on-primary: #34232d; --accent: #f4acc1; --success: #a8dbbf;
+      --error: #ffb6ab; --wash: #362a3a; --dots: #b6a3ba12; --edge: #1a1720;
+      --note: #e7aabe; --stamp: #afd4bc; --paper: #f3e8cc;
+      --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif CN", SimSun, serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f1e8; --surface: #fffcf5; --raised: #f1eae1; --field: #fcf8f1;
+      --ink: #352d36; --muted: #655b66; --quiet: #6c616e; --line: #d3c8c2;
+      --primary: #f4adc1; --on-primary: #34232d; --accent: #96435f; --success: #367056;
+      --error: #a73932; --wash: #f2e4df; --dots: #66505714; --edge: #e4dbd1;
+    }
+    :root[data-theme="sea"] {
+      color-scheme: light;
+      --bg: #edf4f8; --surface: #fbfdff; --raised: #dfeaf2; --field: #f2f7fb;
+      --ink: #203545; --muted: #435e70; --quiet: #506677; --line: #bfcedb;
+      --primary: #a9d2ef; --on-primary: #183649; --accent: #285f84; --success: #32695c;
+      --error: #9e3b43; --wash: #dcebf5; --dots: #36688a18; --edge: #d1dfe8;
+      --note: #a4cde5; --stamp: #f0c698; --paper: #e7f2f7;
+    }
+    :root[data-theme="matcha"] {
+      color-scheme: light;
+      --bg: #f0f3e4; --surface: #fbfcef; --raised: #e2e8cf; --field: #f6f8eb;
+      --ink: #2a392b; --muted: #475d43; --quiet: #526147; --line: #c5cfaf;
+      --primary: #bcce8b; --on-primary: #293925; --accent: #48632d; --success: #2d6856;
+      --error: #983e34; --wash: #e1eacd; --dots: #546c3216; --edge: #d7dfc4;
+      --note: #bece9d; --stamp: #e3b6a6; --paper: #f4f0d7;
+    }
+    :root[data-theme="midnight"] {
+      color-scheme: dark;
+      --bg: #181f37; --surface: #232c49; --raised: #303c5c; --field: #1d253e;
+      --ink: #f3f2ff; --muted: #c2c8e0; --quiet: #acb7d3; --line: #495779;
+      --primary: #b8b5fb; --on-primary: #262740; --accent: #c4c3ff; --success: #93d8d5;
+      --error: #ffb4b6; --wash: #283453; --dots: #b2c6ff15; --edge: #12182a;
+      --note: #b9b9f2; --stamp: #90cecf; --paper: #e6e8f6;
+    }
+    :root[data-theme="amber"] {
+      color-scheme: dark;
+      --bg: #29211c; --surface: #352a23; --raised: #45372c; --field: #2d241e;
+      --ink: #fff0d9; --muted: #dfcab4; --quiet: #c4b09b; --line: #604d3d;
+      --primary: #f0be79; --on-primary: #382917; --accent: #f5c383; --success: #bbcfa1;
+      --error: #ffb5a2; --wash: #3b2c21; --dots: #dec8a214; --edge: #211913;
+      --note: #e6bc85; --stamp: #c4cda1; --paper: #f6e3bd;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100vh; min-height: 100svh; margin: 0; display: flex; flex-direction: column;
+      color: var(--ink); background-color: var(--bg);
+      background-image: radial-gradient(var(--dots) .8px, transparent .9px),
+        radial-gradient(ellipse at 15% 28%, var(--wash), transparent 48%);
+      background-size: 16px 16px, auto;
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    h1, h2, h3, p, fieldset { margin: 0; }
+    fieldset { min-width: 0; padding: 0; border: 0; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button, summary { cursor: pointer; }
+    button { background: transparent; border: 0; }
+    button:disabled, fieldset:disabled button { cursor: wait; opacity: .6; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    ::selection { background: var(--primary); color: var(--on-primary); }
+    .wrap { width: min(1080px, calc(100% - clamp(32px, 9vw, 112px))); margin-inline: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .micro, .folio { font: 600 11px/1.4 var(--mono); letter-spacing: .13em; }
+    .micro { display: flex; align-items: center; gap: 11px; color: var(--accent); }
+    .micro::before { content: ""; width: 26px; height: 2px; background: currentColor; }
+    .folio { color: var(--quiet); }
+    .muted { color: var(--muted); }
 
-  /* 页脚：两套主题共用的骨架 */
-  footer { max-width: 860px; margin: 0 auto 40px; padding: 0 14px; text-align: center; color: #6b7280; font-size: 12px; }
-  footer hr { border: none; border-bottom: 1px solid #e3e6ea; margin: 22px 0 8px; }
+    /* 封面与内页共用同一套刊头、纸张和油墨。 */
+    .masthead { border-bottom: 1px solid var(--line); }
+    .bar, .brand, .bar-actions, .btn, .icon-btn, .imprint { display: flex; align-items: center; }
+    .bar { min-height: 76px; justify-content: space-between; gap: 16px; }
+    .brand { gap: 10px; flex: none; }
+    .brand-mark { flex: none; width: 37px; height: 39px; }
+    .wordmark { font-size: 24px; line-height: 1; font-weight: 750; letter-spacing: -.055em; }
+    .brand-sub { border-left: 1px solid var(--line); margin-left: 4px; padding-left: 14px; color: var(--muted); font-size: 13px; letter-spacing: .08em; }
+    .bar-actions { min-width: 0; gap: 10px; }
+    .btn, .icon-btn, .theme-picker select {
+      justify-content: center; gap: 8px; min-height: 41px; padding: 8px 15px;
+      border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+      font-size: 14px; font-weight: 600; line-height: 1.4;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .btn:hover, .icon-btn:hover, .theme-picker select:hover { border-color: var(--quiet); background: var(--raised); }
+    .btn.primary { min-height: 45px; color: var(--on-primary); background: var(--primary); border-color: transparent; }
+    .btn.primary:hover { background: color-mix(in srgb, var(--primary), white 20%); transform: translateY(-1px); }
+    .btn.subtle { background: transparent; color: var(--muted); }
+    .btn.danger, .icon-btn.danger:hover { color: var(--error); }
+    .icon-btn { width: 40px; padding: 0; flex: none; }
+    .theme-picker { position: relative; display: inline-flex; align-items: center; flex: none; }
+    .theme-picker select { appearance: none; padding-inline: 49px 28px; cursor: pointer; }
+    .theme-picker .swatches { position: absolute; left: 12px; pointer-events: none; }
+    .theme-picker::after {
+      content: ""; position: absolute; right: 13px; width: 7px; height: 7px;
+      border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-2px) rotate(45deg); pointer-events: none;
+    }
+    .account-btn { min-width: 0; max-width: 170px; }
+    #account-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    main { flex: 1; display: flex; flex-direction: column; }
+    .cover { margin-block: auto; padding-block: clamp(40px, 7vh, 90px); display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, .9fr); align-items: center; gap: clamp(40px, 7vw, 100px); }
+    .hero h1 { margin: 21px 0 16px; font: 750 clamp(46px, 4.8vw, 70px)/1.25 var(--serif); letter-spacing: -.055em; }
+    .hero h1 em { position: relative; z-index: 0; font-style: normal; color: var(--accent); white-space: nowrap; }
+    .underline { position: absolute; bottom: -.13em; left: 0; width: 99%; height: .17em; fill: none; stroke: var(--accent); opacity: .62; }
+    .hero-copy > p { font-size: 16px; }
+    .paper-art { display: block; width: min(100%, 448px); height: auto; margin: 22px 0 0 -6px; overflow: visible; }
+    .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+    .auth-sheet { position: relative; padding: clamp(25px, 3vw, 40px); box-shadow: 4px 5px 0 var(--edge), 5px 6px 0 var(--line); }
+    .tape {
+      position: absolute; top: -10px; right: 30px; width: 68px; height: 20px; transform: rotate(6deg);
+      background: repeating-linear-gradient(120deg, #0002 0 1px, transparent 1px 5px), var(--note);
+      clip-path: polygon(0 3%, 100% 0, 98% 23%, 100% 42%, 98% 64%, 100% 91%, 0 100%, 2% 73%, 0 53%, 2% 32%);
+    }
+    .sheet-heading, .section-heading, .dialog-heading, .list-heading, .foot, .task-tools, .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .sheet-heading { padding-bottom: 13px; border-bottom: 1px dashed var(--line); }
+    .auth-sheet h2 { margin: 20px 0 4px; font-size: 29px; letter-spacing: -.035em; line-height: 1.4; }
+    .auth-sheet > .muted, .dialog-copy { font-size: 14px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 22px 0; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
+    .tabs button { padding: 7px; min-height: 35px; border-radius: 6px; color: var(--muted); }
+    .tabs button[aria-pressed="true"] { background: var(--raised); color: var(--ink); font-weight: 650; box-shadow: 0 1px 3px #0002; }
+    .stack { display: grid; gap: 15px; }
+    .field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+    .input-wrap { display: flex; align-items: center; position: relative; }
+    .input-wrap .icon { position: absolute; left: 13px; color: var(--quiet); pointer-events: none; }
+    .input-wrap input { padding-left: 42px; }
+    input:not([type="checkbox"]), textarea {
+      min-width: 0; width: 100%; padding-block: 10px; padding-right: 13px;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink); font-size: 15px; font-weight: 400;
+    }
+    input:not([type="checkbox"]) { height: 45px; }
+    .plain-input, textarea { padding-left: 13px; }
+    input::placeholder, textarea::placeholder { opacity: 1; color: var(--quiet); }
+    input:not([type="checkbox"]):focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    textarea { resize: vertical; line-height: 1.5; }
+    .submit-wide { width: 100%; justify-content: space-between; margin-top: 4px; padding-inline: 17px; }
+    .notice { margin-top: 14px; padding: 8px 12px; border-left: 2px solid currentColor; color: var(--success); background: var(--field); font-size: 14px; overflow-wrap: anywhere; }
+    .notice[data-kind="error"] { color: var(--error); }
+    .notice:empty { display: none; }
+    .foot { min-height: 63px; padding-block: 14px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 12px; }
+    .imprint { gap: 10px; }
+    .swatches { width: 8px; height: 10px; background: var(--note); box-shadow: 10px 0 var(--stamp), 20px 0 var(--paper); transform: skewX(-12deg); margin-right: 20px; }
 
-  /* ================= 主题 nanom（暗色）· 上面的亮色规则原样保留 ================= */
-  html[data-theme="nanom"] {
-    --nm-bg: #322f3e;
-    --nm-card: #3a3750;
-    --nm-input: #2b2839;
-    --nm-line: #4a4660;
-    --nm-rule: #875bbb;
-    --nm-text: #b1b3cd;
-    --nm-dim: #9fa1bd;
-    --nm-pink: #ff77a8;
-    --nm-pink-hot: #ff004d;
-    --nm-teal: #5dafa3;
-    --nm-red: #ff6b6b;
-    --nm-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  }
+    /* 工作台 */
+    .workspace { width: min(100%, 920px); margin: 0 auto; padding-block: clamp(32px, 5vw, 66px); }
+    .workspace-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(175px, 240px); gap: 24px; align-items: center; margin-bottom: 26px; }
+    .workspace h1 { margin: 8px 0 4px; font: 750 clamp(38px, 4vw, 55px)/1.3 var(--serif); letter-spacing: -.05em; }
+    .workspace h1 span { color: var(--accent); }
+    .progress-card { padding: 17px 21px; border: 1px solid var(--line); border-radius: 3px 13px 3px 3px; background: var(--surface); transform: rotate(1deg); }
+    .progress-card label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; }
+    .progress-card strong { color: var(--success); font: 650 20px/1.3 var(--mono); letter-spacing: -.05em; }
+    progress { appearance: none; display: block; width: 100%; height: 6px; margin-top: 10px; overflow: hidden; border: 0; border-radius: 10px; background: var(--line); color: var(--success); }
+    progress::-webkit-progress-bar { background: var(--line); }
+    progress::-webkit-progress-value { background: var(--success); }
+    progress::-moz-progress-bar { background: var(--success); }
+    .composer { padding: clamp(17px, 2.5vw, 26px); }
+    .section-heading { margin-bottom: 14px; }
+    .section-heading h2, .list-heading h2 { font-size: 20px; letter-spacing: -.035em; }
+    .compose-row { display: flex; align-items: center; gap: 10px; }
+    .compose-row .btn { flex: none; }
+    .note-details { margin-top: 11px; color: var(--muted); font-size: 13px; }
+    .note-details summary { width: fit-content; padding: 3px 0; }
+    .note-details textarea { display: block; margin-top: 8px; }
+    .list-heading { margin: 27px 0 12px; }
+    #todo-msg:not(:empty) { margin: 0 0 12px; }
+    .task-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .task { padding: 16px 18px; border-radius: 11px; }
+    .task-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+    .check { display: grid; place-items: center; width: 30px; height: 34px; cursor: pointer; }
+    .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--success); cursor: pointer; }
+    .task-title { margin: 3px 0 0; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+    .task.done .task-title { color: var(--quiet); text-decoration: line-through; }
+    .task-content { margin-top: 4px; color: var(--muted); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .task-meta { margin: 6px 0 0; color: var(--quiet); font: 12px/1.5 var(--mono); }
+    .task-tools, .form-actions { justify-content: flex-end; gap: 6px; }
+    .task-tools .icon-btn { width: 34px; min-height: 34px; background: transparent; border-color: transparent; }
+    .task-tools .icon-btn:hover { background: var(--raised); border-color: var(--line); }
+    .task-editor { display: grid; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+    .list-state { padding: 24px 16px; display: grid; justify-items: center; gap: 8px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); }
+    .state-mark { width: 36px; height: 36px; padding: 7px; color: var(--success); border: 1px solid var(--line); border-radius: 9px; transform: rotate(-5deg); }
+    dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 0; color: var(--ink); box-shadow: 0 12px 65px #0005; }
+    dialog::backdrop { background: #17141ecc; }
+    body:has(dialog[open]) { overflow: hidden; }
+    .dialog-body { padding: clamp(20px, 4vw, 30px); }
+    .dialog-heading h2 { font-size: 25px; }
+    .profile-meta { display: grid; gap: 5px; margin: 16px 0; padding: 12px 0; border-block: 1px dashed var(--line); font-size: 13px; }
+    .profile-meta div { display: flex; gap: 12px; justify-content: space-between; }
+    .profile-meta dt, .dialog-copy { color: var(--muted); }
+    .profile-meta dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+    .dialog-copy { margin-bottom: 13px; }
+    .dialog-foot { margin-top: 18px; }
 
-  html[data-theme="nanom"] body {
-    background-color: var(--nm-bg);
-    background-image: repeating-linear-gradient(180deg, rgba(255,255,255,.015) 0 1px, transparent 1px 26px);
-    color: var(--nm-text);
-    line-height: 1.8;
-  }
-
-  html[data-theme="nanom"] header {
-    max-width: 760px; margin: 26px auto 0; padding: 0 14px 10px;
-    background: transparent; border-bottom: 1px solid var(--nm-rule);
-  }
-  html[data-theme="nanom"] header h1 {
-    font: 700 17px/1.4 var(--nm-mono); letter-spacing: .06em;
-    color: var(--nm-text); text-shadow: 2px 2px #50537c;
-  }
-  html[data-theme="nanom"] header h1::before { content: '#! '; color: var(--nm-pink); }
-  html[data-theme="nanom"] header .who { color: var(--nm-dim); font-family: var(--nm-mono); }
-  html[data-theme="nanom"] header button { background: transparent; color: var(--nm-text); border-color: var(--nm-line); }
-
-  html[data-theme="nanom"] main { max-width: 760px; margin-top: 20px; }
-
-  html[data-theme="nanom"] .card {
-    background: var(--nm-card); border: 1px solid var(--nm-line); border-radius: 2px;
-  }
-  html[data-theme="nanom"] .card h2 {
-    font: 700 13px/1.4 var(--nm-mono); letter-spacing: .1em; color: var(--nm-text);
-  }
-  html[data-theme="nanom"] .card h2::before { content: '> '; color: var(--nm-pink-hot); }
-
-  html[data-theme="nanom"] input {
-    background: var(--nm-input); border: 1px solid var(--nm-line);
-    border-radius: 2px; color: var(--nm-text);
-  }
-  html[data-theme="nanom"] input::placeholder { color: var(--nm-dim); }
-  html[data-theme="nanom"] input:focus {
-    outline: 1px solid var(--nm-pink); outline-offset: 0; border-color: var(--nm-pink);
-  }
-  html[data-theme="nanom"] input[type="checkbox"] {
-    accent-color: var(--nm-pink); width: 15px; height: 15px;
-  }
-
-  html[data-theme="nanom"] button {
-    background: transparent; color: var(--nm-text);
-    border: 1px solid var(--nm-line); border-radius: 2px;
-    font-family: var(--nm-mono); font-size: 12px; letter-spacing: .05em;
-    transition: color .2s ease-in-out, border-color .2s ease-in-out;
-  }
-  html[data-theme="nanom"] button:hover { color: var(--nm-pink); border-color: var(--nm-pink); }
-  html[data-theme="nanom"] button.ghost { background: transparent; color: var(--nm-dim); border-color: var(--nm-line); }
-  html[data-theme="nanom"] button.danger { background: transparent; color: #ff5447; border-color: #6e3a3a; }
-  html[data-theme="nanom"] button.danger:hover { color: var(--nm-pink-hot); border-color: #ff5447; }
-
-  html[data-theme="nanom"] .tabs button {
-    background: transparent; border-color: transparent; color: var(--nm-dim);
-  }
-  html[data-theme="nanom"] .tabs button.active {
-    background: transparent; color: var(--nm-pink);
-    border-color: transparent; border-bottom: 1px dotted var(--nm-pink);
-  }
-
-  html[data-theme="nanom"] .msg {
-    background: none; border: none; border-radius: 0;
-    border-left: 2px solid var(--nm-line); padding: 6px 10px; color: var(--nm-text);
-  }
-  html[data-theme="nanom"] .msg.ok {
-    background: none; border: none; border-left: 2px solid var(--nm-teal); color: var(--nm-teal);
-  }
-  html[data-theme="nanom"] .msg.ok::before { content: '[ok] '; }
-  html[data-theme="nanom"] .msg.err {
-    background: none; border: none; border-left: 2px solid var(--nm-red); color: var(--nm-red);
-  }
-  html[data-theme="nanom"] .msg.err::before { content: '[!] '; }
-
-  html[data-theme="nanom"] table.kv td { border-bottom: 1px dashed var(--nm-line); }
-  html[data-theme="nanom"] table.kv td:first-child {
-    color: var(--nm-dim); font-family: var(--nm-mono); font-size: 12px;
-  }
-
-  html[data-theme="nanom"] .todo {
-    background: none; border: none; border-left: 2px solid var(--nm-line); border-radius: 0;
-  }
-  html[data-theme="nanom"] .todo .title { font-family: var(--nm-mono); }
-  html[data-theme="nanom"] .todo .id { color: var(--nm-dim); font-family: var(--nm-mono); }
-  html[data-theme="nanom"] .todo.done .title { text-decoration: line-through; color: var(--nm-dim); }
-  html[data-theme="nanom"] .todo.done { border-left-color: var(--nm-rule); }
-
-  html[data-theme="nanom"] .hint { color: var(--nm-dim); }
-  html[data-theme="nanom"] a { color: var(--nm-pink); text-decoration: none; border-bottom: 1px dotted; }
-  html[data-theme="nanom"] a:hover { color: var(--nm-pink-hot); }
-
-  html[data-theme="nanom"] footer {
-    max-width: 760px; color: var(--nm-dim);
-    font-family: var(--nm-mono); font-size: 11px;
-  }
-  html[data-theme="nanom"] footer hr { border-bottom: 1px solid var(--nm-rule); }
-</style>
+    @media (max-width: 760px) {
+      .cover { width: min(100%, 510px); margin-inline: auto; padding-block: 30px 38px; grid-template-columns: 1fr; gap: 27px; }
+      .hero {
+        display: grid; align-items: center; column-gap: 8px;
+        grid-template-columns: minmax(0, 1fr) 34%;
+        grid-template-areas: "kicker kicker" "heading illustration" "caption caption";
+      }
+      .hero-copy { display: contents; }
+      .hero-copy .micro { grid-area: kicker; }
+      .hero h1 { grid-area: heading; font-size: clamp(30px, 8.5vw, 47px); margin: 11px 0 10px; }
+      .hero-copy > p { grid-area: caption; font-size: 14px; }
+      .paper-art { grid-area: illustration; width: 100%; margin: 0; }
+      .auth-sheet { padding: 23px; }
+      .auth-sheet h2 { margin-top: 13px; }
+      .tabs { margin-block: 16px; }
+      input:not([type="checkbox"]), textarea { font-size: 16px; }
+    }
+    @media (max-width: 520px) {
+      .bar { min-height: 62px; gap: 8px; }
+      .brand-sub { display: none; }
+      .bar-actions { gap: 6px; }
+      .theme-picker select { padding-inline: 10px 26px; }
+      .theme-picker .swatches { display: none; }
+      .account-btn { max-width: 115px; }
+      .workspace-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 16px; }
+      .progress-card { padding: 12px 16px; transform: none; }
+      .progress-card strong { font-size: 16px; }
+      .task { padding: 12px 9px; }
+      .task-line { gap: 5px; }
+      .task-tools { gap: 0; }
+      .task-tools .icon-btn { width: 40px; min-height: 42px; }
+      .check { width: 34px; height: 40px; }
+      .compose-row { gap: 6px; }
+      .compose-row .btn { padding-inline: 10px; }
+      .foot .folio { font-size: 9px; letter-spacing: .05em; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
 </head>
 <body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 21v-2a7.2 7.2 0 0 1 14.4 0v2"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m4 15-.8 5.8L9 20l11-11-5-5Zm8.8-8.8 5 5"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3.5 7h17M9 7V4h6v3M6 7l1 13h10l1-13m-7 3v7m3-7v7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="list-icon" viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3"/><rect x="8" y="2.5" width="8" height="4" rx="1.5"/><path d="m8 13 2.5 2.5L16 10"/></symbol>
+  </svg>
 
-<header>
-  <h1>GoMall · 登录与待办</h1>
-  <span class="who" id="who">未登录</span>
-  <div class="spacer"></div>
-  <button class="ghost" id="btn-theme" title="切换主题">切到亮色</button>
-  <button class="ghost" id="btn-logout" hidden>退出登录</button>
-</header>
-
-<main>
-  <div class="msg" id="net-msg"></div>
-
-  <!-- 登录 / 注册 -->
-  <section class="card" id="auth-card">
-    <div class="tabs">
-      <button data-tab="login" class="active">登录</button>
-      <button data-tab="register">注册</button>
+  <header class="masthead">
+    <div class="wrap bar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 42" fill="none" aria-hidden="true">
+          <rect x="4" y="8" width="26" height="30" rx="4" transform="rotate(-10 17 23)" fill="var(--stamp)" stroke="var(--on-primary)" stroke-width="1.5"/>
+          <path d="M13 4h15l7 7v21a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" fill="var(--primary)" stroke="var(--on-primary)" stroke-width="1.5"/>
+          <path d="M28 4v7h7m-19 9 4 4 9-10" stroke="var(--on-primary)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="wordmark">GoMall</span>
+        <span class="brand-sub">个人手帐</span>
+      </div>
+      <nav class="bar-actions" aria-label="工作台设置">
+        <label class="theme-picker" title="选择界面配色">
+          <span class="sr-only">界面配色</span>
+          <span class="swatches" aria-hidden="true"></span>
+          <select id="theme-select">
+            <optgroup label="深色">
+              <option value="nanom">暗紫</option>
+              <option value="midnight">午夜靛</option>
+              <option value="amber">琥珀棕</option>
+            </optgroup>
+            <optgroup label="浅色">
+              <option value="light">暖白</option>
+              <option value="sea">海盐蓝</option>
+              <option value="matcha">抹茶绿</option>
+            </optgroup>
+          </select>
+        </label>
+        <button class="btn account-btn" id="btn-account" type="button" aria-label="账户设置" title="账户设置" aria-haspopup="dialog" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#person"/></svg>
+          <span id="account-name">账户设置</span>
+        </button>
+      </nav>
     </div>
-    <div id="pane-login">
-      <div class="row">
-        <input id="li-user" placeholder="用户名" autocomplete="username" />
-        <input id="li-pass" type="password" placeholder="密码" autocomplete="current-password" />
-        <button id="btn-login">登录</button>
+  </header>
+
+  <main class="wrap">
+    <section class="cover" id="cover" aria-labelledby="cover-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="micro" lang="en">PERSONAL FIELD NOTES</div>
+          <h1 id="cover-title">把手头的事，<br>
+            <em>一件件完成。<svg class="underline" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M3 8Q99 -1 294 5M38 11Q166 4 263 8" stroke-width="2.4" stroke-linecap="round"/>
+            </svg></em>
+          </h1>
+          <p class="muted">记下要做的事，给完成的那一刻打个勾。</p>
+        </div>
+        <svg class="paper-art" viewBox="0 0 460 192" fill="none" aria-hidden="true">
+          <defs><pattern id="graph" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0v10" stroke="#69485e" stroke-width=".65" opacity=".34"/></pattern></defs>
+          <g stroke="var(--quiet)" opacity=".6" stroke-linecap="round"><path d="M8 134h8m-4-4v8m418-76h7m-3.5-3.5v7"/><path d="M15 157c25 15 63 19 100 17m228-144c24-12 52-9 69 0" stroke-dasharray="2 5"/></g>
+          <g transform="translate(34 48) rotate(-12 73 49)">
+            <rect x="3" y="5" width="143" height="102" rx="3" fill="#17131b" opacity=".23"/><rect width="143" height="102" rx="3" fill="var(--note)" stroke="var(--on-primary)" stroke-width="1.3"/><rect width="143" height="102" rx="3" fill="url(#graph)"/>
+            <path d="M13 21h36m-36 4h22" stroke="#835c72" stroke-width="1.3"/><path d="m25 69 8-22 6 26 10-17 4 8 11-9" stroke="#704d64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g transform="translate(123 23) rotate(4 86 66)">
+            <path d="M4 5h152l20 20v112H4Z" fill="#17131b" opacity=".25"/><path d="M0 0h152l20 20v112H0Z" fill="var(--paper)" stroke="#665b53" stroke-width="1.3"/><path d="M152 0v20h20" fill="#d9cbb0" stroke="#827367"/>
+            <path d="M63-5h43l-2 5 2 5-3 5H61l2-5-2-5Z" fill="#a9bea8" opacity=".86"/>
+            <text x="17" y="32" fill="#564b47" font-family="Georgia, serif" font-weight="bold" font-style="italic" font-size="18">Field notes.</text>
+            <g stroke="#a49b85" stroke-linecap="round"><path d="M17 42h135m-116 16h87m-87 23h104m-104 22h73"/><path d="M17 52h10v10H17zm0 23h10v10H17zm0 22h10v10H17z"/></g>
+            <g stroke="#517763" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m16 56 5 5 11-14m-16 32 5 4 11-13"/></g>
+          </g>
+          <g transform="translate(268 83) rotate(11 60 39)">
+            <rect x="3" y="4" width="117" height="75" rx="5" fill="#17131b" opacity=".22"/><rect width="117" height="75" rx="5" fill="var(--stamp)" stroke="#596e63" stroke-width="1.3"/>
+            <rect x="7" y="7" width="103" height="61" rx="3" stroke="#729880" stroke-dasharray="2 3"/><circle cx="34" cy="38" r="16" stroke="#52725f" stroke-width="1.2"/><path d="m24 37 8 8 17-22" stroke="#3f634e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="57" y="42" fill="#3f634e" font-family="monospace" font-size="12" letter-spacing="1.5">DONE</text>
+          </g>
+          <g stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"><path d="m328 46 3-10m4 15 8-5m-20-3-2-7M83 159l-4 6m10-3-1 5"/></g>
+        </svg>
+      </div>
+
+      <section class="sheet auth-sheet" aria-labelledby="auth-title">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="sheet-heading folio" aria-hidden="true"><span>ACCOUNT ACCESS</span><span>NO. 01</span></div>
+        <h2 id="auth-title">欢迎回来</h2>
+        <p class="muted" id="auth-copy">登录 GoMall，翻开你的待办清单。</p>
+        <div class="tabs" role="group" aria-label="账户入口">
+          <button type="button" data-tab="login" aria-controls="login-form" aria-pressed="true">登录</button>
+          <button type="button" data-tab="register" aria-controls="register-form" aria-pressed="false">注册</button>
+        </div>
+        <form id="login-form">
+          <fieldset class="stack" aria-label="登录">
+            <label class="field">用户名
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#person"/></svg>
+                <input name="username" placeholder="输入用户名" autocomplete="username" required>
+              </span>
+            </label>
+            <label class="field">密码
+              <span class="input-wrap">
+                <svg class="icon" aria-hidden="true"><use href="#lock"/></svg>
+                <input name="password" type="password" placeholder="输入密码" autocomplete="current-password" required>
+              </span>
+            </label>
+            <button class="btn primary submit-wide" type="submit">登录工作台
+              <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+          </fieldset>
+        </form>
+        <form id="register-form" hidden>
+          <fieldset class="stack" aria-label="注册">
+            <label class="field">用户名
+              <input class="plain-input" name="username" placeholder="给自己起个名字" autocomplete="username" required>
+            </label>
+            <label class="field">密码
+              <input class="plain-input" name="password" type="password" placeholder="至少 6 位" autocomplete="new-password" minlength="6" required>
+            </label>
+            <label class="field">确认密码
+              <input class="plain-input" name="confirm" type="password" placeholder="再输入一次密码" autocomplete="new-password" minlength="6" required>
+            </label>
+            <button class="btn primary submit-wide" type="submit">创建账户
+              <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+          </fieldset>
+        </form>
+        <p class="notice" id="auth-msg" role="status"></p>
+      </section>
+    </section>
+
+    <section class="workspace" id="workspace" aria-labelledby="workspace-title" hidden>
+      <div class="workspace-head">
+        <div>
+          <div class="micro" lang="en">TASK JOURNAL</div>
+          <h1 id="workspace-title" tabindex="-1">我的待办<span aria-hidden="true">．</span></h1>
+          <p class="muted">把下一件小事，记在这里。</p>
+        </div>
+        <div class="progress-card">
+          <label for="progress">完成进度<strong id="progress-count">— / —</strong></label>
+          <progress id="progress" value="0" max="1"></progress>
+        </div>
+      </div>
+      <section class="sheet composer" aria-labelledby="composer-title">
+        <div class="section-heading">
+          <h2 id="composer-title">记一件事</h2>
+          <span class="folio" aria-hidden="true">QUICK NOTE</span>
+        </div>
+        <form id="create-form">
+          <fieldset aria-label="新建待办">
+            <div class="compose-row">
+              <label for="todo-title" class="sr-only">待办标题</label>
+              <input class="plain-input" id="todo-title" name="title" placeholder="有什么想完成的事？" required>
+              <button class="btn primary" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>添加待办
+              </button>
+            </div>
+            <details class="note-details">
+              <summary>添加备注（可选）</summary>
+              <label class="sr-only" for="todo-content">备注</label>
+              <textarea id="todo-content" name="content" rows="2" placeholder="补充一点细节…"></textarea>
+            </details>
+          </fieldset>
+        </form>
+      </section>
+      <section aria-labelledby="list-title">
+        <div class="list-heading">
+          <h2 id="list-title">任务清单</h2>
+          <span class="folio" aria-hidden="true">FIELD NOTES / 02</span>
+        </div>
+        <p class="notice" id="todo-msg" role="status"></p>
+        <ul class="task-list" id="todo-list" aria-label="待办事项"></ul>
+        <div class="list-state" id="list-state">
+          <svg class="icon state-mark" aria-hidden="true"><use href="#list-icon"/></svg>
+          <p id="list-state-text" role="status">正在翻开你的清单…</p>
+          <button class="btn" id="retry-todos" type="button" hidden>重新加载清单</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="sheet" id="account-dialog" aria-labelledby="settings-title">
+    <div class="dialog-body">
+      <div class="dialog-heading">
+        <div>
+          <div class="micro" lang="en">ACCOUNT</div>
+          <h2 id="settings-title">账户设置</h2>
+        </div>
+        <button class="icon-btn" id="close-account" type="button" aria-label="关闭账户设置">
+          <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
+        </button>
+      </div>
+      <dl class="profile-meta">
+        <div><dt>用户编号</dt><dd id="u-id">—</dd></div>
+        <div><dt>注册时间</dt><dd id="u-created">—</dd></div>
+      </dl>
+      <p class="dialog-copy">保存时会同时更新用户名和密码。只改密码时，保留当前用户名即可。</p>
+      <form id="profile-form">
+        <fieldset class="stack" aria-label="修改账户资料" disabled>
+          <label class="field">用户名
+            <input class="plain-input" name="username" autocomplete="username" required>
+          </label>
+          <label class="field">新密码
+            <input class="plain-input" name="password" type="password" placeholder="至少 6 位" autocomplete="new-password" minlength="6" required>
+          </label>
+          <label class="field">确认新密码
+            <input class="plain-input" name="confirm" type="password" placeholder="再输入一次新密码" autocomplete="new-password" minlength="6" required>
+          </label>
+          <button class="btn primary" type="submit">保存修改</button>
+        </fieldset>
+      </form>
+      <p class="notice" id="profile-msg" role="status"></p>
+      <div class="dialog-heading dialog-foot">
+        <button class="btn danger" id="btn-logout" type="button">退出登录</button>
+        <button class="btn" id="retry-profile" type="button" hidden>重新加载资料</button>
       </div>
     </div>
-    <div id="pane-register" hidden>
-      <div class="row">
-        <input id="rg-user" placeholder="用户名" autocomplete="username" />
-        <input id="rg-pass" type="password" placeholder="密码（至少 6 位）" autocomplete="new-password" />
-        <input id="rg-pass2" type="password" placeholder="确认密码" autocomplete="new-password" />
-        <button id="btn-register">注册</button>
-      </div>
-    </div>
-    <div class="msg" id="auth-msg"></div>
-  </section>
+  </dialog>
 
-  <!-- 我的信息 -->
-  <section class="card" id="info-card" hidden>
-    <h2>我的信息</h2>
-    <table class="kv">
-      <tr><td>ID</td><td id="u-id">-</td></tr>
-      <tr><td>用户名</td><td id="u-name">-</td></tr>
-      <tr><td>注册时间</td><td id="u-created">-</td></tr>
-    </table>
-    <div class="row">
-      <input id="u-new-name" placeholder="新用户名" />
-      <input id="u-new-pass" type="password" placeholder="密码（必填，至少 6 位）" autocomplete="new-password" />
-      <button id="btn-save-info">保存</button>
-    </div>
-    <div class="hint">这个接口会同时更新用户名和密码，两栏都必填；改名后仍保持登录，无需重新登录。</div>
-    <div class="msg" id="info-msg"></div>
-  </section>
+  <template id="task-template">
+    <li class="sheet task">
+      <fieldset aria-label="待办操作">
+        <div class="task-line">
+          <label class="check"><input type="checkbox"></label>
+          <div>
+            <h3 class="task-title"></h3>
+            <p class="task-content"></p>
+            <p class="task-meta"></p>
+          </div>
+          <div class="task-tools">
+            <button class="icon-btn edit" type="button" title="编辑" aria-label="编辑待办" aria-expanded="false">
+              <svg class="icon" aria-hidden="true"><use href="#edit"/></svg>
+            </button>
+            <button class="icon-btn danger remove" type="button" title="删除" aria-label="删除待办">
+              <svg class="icon" aria-hidden="true"><use href="#trash"/></svg>
+            </button>
+          </div>
+        </div>
+        <form class="task-editor" hidden>
+          <label class="field">标题<input class="plain-input" name="title" required></label>
+          <label class="field">备注<textarea name="content" rows="2"></textarea></label>
+          <div class="form-actions">
+            <button class="btn subtle cancel" type="button">取消</button>
+            <button class="btn primary" type="submit">保存修改</button>
+          </div>
+        </form>
+      </fieldset>
+    </li>
+  </template>
 
-  <!-- 修改密码 -->
-  <section class="card" id="pwd-card" hidden>
-    <h2>修改密码</h2>
-    <div class="row">
-      <input id="pwd-new" type="password" placeholder="新密码" autocomplete="new-password" />
-      <input id="pwd-new2" type="password" placeholder="确认新密码" autocomplete="new-password" />
-      <button id="btn-change-pwd">修改</button>
-    </div>
-    <div class="msg" id="pwd-msg"></div>
-  </section>
+  <footer class="wrap foot">
+    <div class="imprint"><span class="swatches" aria-hidden="true"></span><span>GoMall · 个人手帐</span></div>
+    <span class="folio" lang="en">ONE THING AT A TIME.</span>
+  </footer>
 
-  <!-- 待办列表 -->
-  <section class="card" id="todo-card">
-    <h2>待办列表</h2>
-    <div class="row" id="todo-lock">
-      <span class="hint">登录后才能查看和操作待办</span>
-    </div>
-    <div class="row" id="todo-tools" hidden>
-      <input id="todo-title" placeholder="标题" />
-      <input id="todo-content" placeholder="内容（可选）" />
-      <button id="btn-create-todo">添加</button>
-    </div>
-    <div class="msg" id="todo-msg"></div>
-    <div id="todo-list"></div>
-  </section>
-</main>
+  <script>
+    (() => {
+      'use strict';
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const tokenKey = 'gomall_token';
+      const themeKey = 'gomall_theme';
+      const themeSelect = $('#theme-select');
+      const loginForm = $('#login-form');
+      const registerForm = $('#register-form');
+      const profileForm = $('#profile-form');
+      const createForm = $('#create-form');
+      const accountDialog = $('#account-dialog');
+      const todoList = $('#todo-list');
+      const authMsg = $('#auth-msg');
+      const profileMsg = $('#profile-msg');
+      const todoMsg = $('#todo-msg');
+      let token = '';
+      let profile = null;
+      let session = new AbortController();
+      let latestListLoad = null;
 
-<footer>
-  <hr>
-  <small>GoMall · 第一轮 · Gin + GORM + MySQL</small>
-</footer>
+      function applyTheme(name) {
+        themeSelect.value = name || 'nanom';
+        if (themeSelect.selectedIndex === -1) themeSelect.value = 'nanom';
+        document.documentElement.dataset.theme = themeSelect.value;
+      }
 
-<script>
-(function () {
-  'use strict';
+      function message(element, text = '', kind = 'success') {
+        element.dataset.kind = kind;
+        element.textContent = text;
+      }
 
-  var KEY = 'gomall_token';
-  var token = localStorage.getItem(KEY) || '';
-  var me = null;
+      function formatTime(value) {
+        if (!value) return '—';
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('zh-CN');
+      }
 
-  function $(s) { return document.querySelector(s); }
+      function requiredText(input, prompt) {
+        const text = input.value.trim();
+        if (!text) throw new Error(prompt);
+        return text;
+      }
 
-  // ---------- 主题切换：nanom（暗色） / light（原亮色） ----------
-  var THEME_KEY = 'gomall_theme';
+      function accountValues(form) {
+        const username = requiredText(form.elements.username, '请填写用户名');
+        const password = form.elements.password.value;
+        if (password.length < 6) throw new Error('密码至少 6 位');
+        if (password !== form.elements.confirm.value) throw new Error('两次输入的密码不一致');
+        return { username, password };
+      }
 
-  function applyTheme(name) {
-    var root = document.documentElement;
-    if (name === 'nanom') {
-      root.setAttribute('data-theme', 'nanom');
-      $('#btn-theme').textContent = '切到亮色';
-    } else {
-      root.removeAttribute('data-theme');
-      $('#btn-theme').textContent = '切到暗色';
-    }
-    localStorage.setItem(THEME_KEY, name);
-  }
-
-  function toggleTheme() {
-    var cur = document.documentElement.getAttribute('data-theme') === 'nanom' ? 'nanom' : 'light';
-    applyTheme(cur === 'nanom' ? 'light' : 'nanom');
-  }
-
-  function msg(sel, ok, text) {
-    var el = $(sel);
-    el.className = 'msg ' + (ok ? 'ok' : 'err');
-    el.textContent = text;
-  }
-
-  function clearMsg(sel) {
-    var el = $(sel);
-    el.className = 'msg';
-    el.textContent = '';
-  }
-
-  // 401 已经由 request() 统一提示并退回登录页，调用方不再重复弹错
-  function fail(sel, e) {
-    if (!e.unauthorized) msg(sel, false, e.message);
-  }
-
-  function fmt(v) {
-    if (!v) return '-';
-    var d = new Date(v);
-    return isNaN(d.getTime()) ? String(v) : d.toLocaleString();
-  }
-
-  // 统一请求：自动带 Authorization，401 自动回登录页，非 2xx 抛出后端错误文案
-  function request(method, path, body, opts) {
-    var headers = {};
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
-    if (token) headers['Authorization'] = token.indexOf('Bearer ') === 0 ? token : 'Bearer ' + token;
-
-    return fetch(path, {
-      method: method,
-      headers: headers,
-      body: body === undefined ? undefined : JSON.stringify(body)
-    }).catch(function () {
-      msg('#net-msg', false, '无法连接后端，请确认服务已启动');
-      throw new Error('网络错误');
-    }).then(function (res) {
-      clearMsg('#net-msg');
-      return res.text().then(function (text) {
-        var data = null;
-        if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
-
-        // 登录接口的 401 是"密码错"，不是"登录失效"，由调用方自己提示
-        if (res.status === 401 && !(opts && opts.skipAuthRedirect)) {
-          logout();
-          msg('#auth-msg', false, '登录已失效，请重新登录');
-          var err = new Error('未登录');
-          err.unauthorized = true;
-          throw err;
+      async function request(method, path, body, authenticated = true) {
+        const signal = session.signal;
+        const headers = {};
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        if (authenticated && token) headers.Authorization = token.startsWith('Bearer ') ? token : 'Bearer ' + token;
+        let response, text;
+        try {
+          response = await fetch(path, { method, headers, body: JSON.stringify(body), signal });
+          text = await response.text();
+        } catch (error) {
+          if (signal.aborted) throw error;
+          throw new Error('无法连接到服务，请检查网络后重试。');
         }
-        if (!res.ok) {
-          var m = (data && (data.error || data.msg || data.message)) || ('HTTP ' + res.status);
-          throw new Error(m);
+        signal.throwIfAborted();
+        let data = null;
+        try { data = JSON.parse(text); } catch { /* 非 JSON 错误页使用 HTTP 状态提示。 */ }
+        if (response.status === 401 && authenticated) {
+          const stored = localStorage.getItem(tokenKey);
+          if (stored && stored !== token) showSession(stored);
+          else logout('登录已失效，请重新登录。', 'error');
+          throw new DOMException('登录状态已改变', 'AbortError');
         }
+        if (!response.ok) throw new Error(data?.error || data?.msg || data?.message || 'HTTP ' + response.status);
         return data;
-      });
-    });
-  }
+      }
 
-  // ---------- 视图切换 ----------
+      async function runAction(fieldset, output, action) {
+        if (fieldset.disabled) return false;
+        const signal = session.signal;
+        const focused = document.activeElement;
+        fieldset.disabled = true;
+        message(output);
+        try {
+          await action();
+          return !signal.aborted;
+        } catch (error) {
+          if (!signal.aborted) message(output, error.message, 'error');
+          return false;
+        } finally {
+          if (!signal.aborted) {
+            fieldset.disabled = false;
+            if (fieldset.contains(focused) && document.activeElement === document.body) {
+              focused.focus({ preventScroll: true });
+            }
+          }
+        }
+      }
 
-  function render() {
-    var logged = !!token;
-    $('#auth-card').hidden = logged;
-    $('#info-card').hidden = !logged;
-    $('#pwd-card').hidden = !logged;
-    $('#btn-logout').hidden = !logged;
-    $('#todo-tools').hidden = !logged;
-    $('#todo-lock').hidden = logged;
-    $('#who').textContent = logged ? ('已登录：' + (me ? me.username : '')) : '未登录';
-    if (!logged) $('#todo-list').innerHTML = '';
-  }
+      function onSubmit(form, output, action) {
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          runAction($('fieldset', form), output, action);
+        });
+      }
 
-  function logout(text) {
-    token = '';
-    me = null;
-    localStorage.removeItem(KEY);
-    ['#li-pass', '#u-new-name', '#u-new-pass', '#pwd-new', '#pwd-new2',
-     '#todo-title', '#todo-content'].forEach(function (s) {
-      var el = $(s);
-      if (el) el.value = '';
-    });
-    clearMsg('#info-msg');
-    clearMsg('#pwd-msg');
-    clearMsg('#todo-msg');
-    render();
-    if (text) msg('#auth-msg', true, text);
-  }
+      function switchTab(name) {
+        const login = name === 'login';
+        loginForm.hidden = !login;
+        registerForm.hidden = login;
+        for (const button of document.querySelectorAll('[data-tab]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.tab === name));
+        }
+        $('#auth-title').textContent = login ? '欢迎回来' : '开启你的手帐';
+        $('#auth-copy').textContent = login ? '登录 GoMall，翻开你的待办清单。' : '创建账户，写下属于你的第一件待办。';
+        message(authMsg);
+      }
 
-  function onLoggedIn() {
-    render();
-    loadProfile();
-    loadTodos();
-  }
-
-  // ---------- 注册 / 登录 / 退出 ----------
-
-  function switchTab(name) {
-    var isLogin = name === 'login';
-    $('#pane-login').hidden = !isLogin;
-    $('#pane-register').hidden = isLogin;
-    var tabs = document.querySelectorAll('.tabs button');
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].className = tabs[i].getAttribute('data-tab') === name ? 'active' : '';
-    }
-  }
-
-  function register() {
-    clearMsg('#auth-msg');
-    var username = $('#rg-user').value.trim();
-    var p1 = $('#rg-pass').value;
-    var p2 = $('#rg-pass2').value;
-
-    if (!username) return msg('#auth-msg', false, '请填写用户名');
-    if (p1.length < 6) return msg('#auth-msg', false, '密码至少 6 位');
-    if (p1 !== p2) return msg('#auth-msg', false, '两次输入的密码不一致');
-
-    request('POST', '/api/users', { username: username, password: p1 })
-      .then(function () {
-        $('#rg-user').value = $('#rg-pass').value = $('#rg-pass2').value = '';
+      function showSession(nextToken) {
+        // 切换账户后，旧请求不能再把上一个人的资料或清单写回页面。
+        session.abort();
+        session = new AbortController();
+        token = nextToken;
+        profile = null;
+        latestListLoad = null;
+        if (accountDialog.open) accountDialog.close();
+        for (const form of [loginForm, registerForm, profileForm, createForm]) {
+          form.reset();
+          $('fieldset', form).disabled = form === profileForm;
+        }
+        $('.note-details').open = false;
+        $('#account-name').textContent = '账户设置';
+        $('#u-id').textContent = $('#u-created').textContent = '—';
+        $('#retry-profile').hidden = true;
+        $('#progress-count').textContent = '— / —';
+        $('#progress').value = 0;
+        todoList.replaceChildren();
+        todoList.hidden = false;
+        todoList.removeAttribute('aria-busy');
+        $('#list-state').hidden = false;
+        $('#list-state-text').textContent = '正在翻开你的清单…';
+        $('#retry-todos').hidden = true;
+        message(profileMsg);
+        message(todoMsg);
         switchTab('login');
-        $('#li-user').value = username;
-        msg('#auth-msg', true, '注册成功，请登录');
-      })
-      .catch(function (e) { msg('#auth-msg', false, e.message); });
-  }
+        $('#cover').hidden = Boolean(token);
+        $('#workspace').hidden = $('#btn-account').hidden = !token;
+        if (token) {
+          loadProfile();
+          loadTodos();
+        }
+      }
 
-  function login() {
-    clearMsg('#auth-msg');
-    var username = $('#li-user').value.trim();
-    var password = $('#li-pass').value;
-    if (!username || !password) return msg('#auth-msg', false, '请填写用户名和密码');
+      function logout(text, kind) {
+        localStorage.removeItem(tokenKey);
+        showSession('');
+        message(authMsg, text, kind);
+      }
 
-    request('POST', '/api/users/login', { username: username, password: password }, { skipAuthRedirect: true })
-      .then(function (data) {
-        token = (data && (data.token || data.Token)) || '';
-        if (!token) throw new Error('登录成功但响应里没有 token');
-        localStorage.setItem(KEY, token);
-        $('#li-pass').value = '';
-        onLoggedIn();
-        msg('#auth-msg', true, '登录成功');
-      })
-      .catch(function (e) { msg('#auth-msg', false, e.message); });
-  }
+      async function loadProfile() {
+        const signal = session.signal;
+        $('#retry-profile').hidden = true;
+        try {
+          const data = await request('GET', '/api/users');
+          profile = data.user;
+          $('#account-name').textContent = profile.username;
+          $('#u-id').textContent = profile.id;
+          $('#u-created').textContent = formatTime(profile.created_at);
+          profileForm.elements.username.value = profile.username;
+          $('fieldset', profileForm).disabled = false;
+          message(profileMsg);
+        } catch (error) {
+          if (signal.aborted) return;
+          message(profileMsg, error.message, 'error');
+          $('#retry-profile').hidden = false;
+        }
+      }
 
-  function doLogout() {
-    // 后端没有 logout 接口，JWT 无状态，本地清除即可
-    logout();
-    msg('#auth-msg', true, '已退出登录');
-  }
-
-  // ---------- 我的信息 ----------
-
-  function loadProfile() {
-    request('GET', '/api/users')
-      .then(function (data) {
-        me = (data && data.user) || {};
-        $('#u-id').textContent = me.id === undefined ? '-' : me.id;
-        $('#u-name').textContent = me.username || '-';
-        $('#u-created').textContent = fmt(me.created_at);
-        $('#who').textContent = '已登录：' + (me.username || '');
-      })
-      .catch(function (e) { fail('#info-msg', e); });
-  }
-
-  function saveInfo() {
-    clearMsg('#info-msg');
-    var name = $('#u-new-name').value.trim();
-    var pwd = $('#u-new-pass').value;
-
-    if (!name) return msg('#info-msg', false, '请填写新用户名');
-    if (pwd.length < 6) return msg('#info-msg', false, '密码至少 6 位');
-
-    request('PATCH', '/api/users', { username: name, password: pwd })
-      .then(function () {
-        $('#u-new-name').value = '';
-        $('#u-new-pass').value = '';
-        msg('#info-msg', true, '保存成功');
-        loadProfile();   // 顶栏用户名同步刷新；token 里存的是 userID，改名不会掉线
-      })
-      .catch(function (e) { fail('#info-msg', e); });
-  }
-
-  // ---------- 修改密码 ----------
-
-  function changePassword() {
-    clearMsg('#pwd-msg');
-    var p1 = $('#pwd-new').value;
-    var p2 = $('#pwd-new2').value;
-
-    if (p1.length < 6) return msg('#pwd-msg', false, '新密码至少 6 位');
-    if (p1 !== p2) return msg('#pwd-msg', false, '两次输入的密码不一致');
-    if (!me || !me.username) return msg('#pwd-msg', false, '还没取到用户名，请刷新页面');
-
-    request('PATCH', '/api/users', { username: me.username, password: p1 })
-      .then(function () {
-        $('#pwd-new').value = '';
-        $('#pwd-new2').value = '';
-        msg('#pwd-msg', true, '密码已修改');
-      })
-      .catch(function (e) { fail('#pwd-msg', e); });
-  }
-
-  // ---------- 待办 ----------
-
-  function loadTodos() {
-    request('GET', '/api/todos')
-      .then(function (data) { renderTodos((data && data.todos) || []); })
-      .catch(function (e) {
-        $('#todo-list').innerHTML = '';
-        fail('#todo-msg', e);
+      for (const button of document.querySelectorAll('[data-tab]')) {
+        button.addEventListener('click', () => switchTab(button.dataset.tab));
+      }
+      onSubmit(registerForm, authMsg, async () => {
+        const values = accountValues(registerForm);
+        await request('POST', '/api/users', values, false);
+        registerForm.reset();
+        switchTab('login');
+        loginForm.elements.username.value = values.username;
+        loginForm.elements.password.focus();
+        message(authMsg, '注册成功，请登录。');
       });
-  }
-
-  function renderTodos(list) {
-    var box = $('#todo-list');
-    box.innerHTML = '';
-
-    if (!list.length) {
-      var empty = document.createElement('div');
-      empty.className = 'hint';
-      empty.textContent = '暂无待办';
-      box.appendChild(empty);
-      return;
-    }
-
-    list.forEach(function (t) {
-      var done = !!t.Completed;
-
-      var item = document.createElement('div');
-      item.className = 'todo' + (done ? ' done' : '');
-
-      var head = document.createElement('div');
-      head.className = 'head';
-
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = done;
-      cb.title = '标记完成 / 取消完成';
-      // 后端 update 是整体覆盖，没改的字段要带上原值
-      cb.onchange = function () {
-        patchTodo(t, { title: t.Title || '', content: t.Content || '', completed: cb.checked });
-      };
-
-      var title = document.createElement('span');
-      title.className = 'title';
-      title.textContent = t.Title || '(无标题)';
-
-      var id = document.createElement('span');
-      id.className = 'id';
-      id.textContent = '#' + t.ID + ' · ' + fmt(t.CreatedAt);
-
-      var del = document.createElement('button');
-      del.className = 'danger';
-      del.textContent = '删除';
-      del.onclick = function () { removeTodo(t); };
-
-      head.appendChild(cb);
-      head.appendChild(title);
-      head.appendChild(id);
-      head.appendChild(del);
-
-      var content = document.createElement('input');
-      content.value = t.Content || '';
-      content.placeholder = '内容';
-
-      var save = document.createElement('button');
-      save.className = 'ghost';
-      save.textContent = '保存内容';
-      save.onclick = function () {
-        patchTodo(t, { title: t.Title || '', content: content.value, completed: cb.checked });
-      };
-
-      var row = document.createElement('div');
-      row.className = 'row';
-      row.appendChild(content);
-      row.appendChild(save);
-
-      item.appendChild(head);
-      item.appendChild(row);
-      box.appendChild(item);
-    });
-  }
-
-  function patchTodo(t, changes) {
-    request('PATCH', '/api/todos/' + t.ID, changes)
-      .then(function () {
-        msg('#todo-msg', true, '已更新 #' + t.ID);
-        loadTodos();
-      })
-      .catch(function (e) {
-        fail('#todo-msg', e);
-        loadTodos(); // 失败时以服务端数据为准
+      onSubmit(loginForm, authMsg, async () => {
+        const username = requiredText(loginForm.elements.username, '请填写用户名');
+        const data = await request('POST', '/api/users/login', { username, password: loginForm.elements.password.value }, false);
+        const nextToken = data?.token || data?.Token;
+        if (!nextToken) throw new Error('登录响应未包含凭证，请重试。');
+        localStorage.setItem(tokenKey, nextToken);
+        showSession(nextToken);
+        $('#workspace-title').focus({ preventScroll: true });
       });
-  }
 
-  function removeTodo(t) {
-    if (!window.confirm('确定删除 #' + t.ID + ' 吗？')) return;
-    request('DELETE', '/api/todos/' + t.ID)
-      .then(function () {
-        msg('#todo-msg', true, '已删除 #' + t.ID);
-        loadTodos();
-      })
-      .catch(function (e) { fail('#todo-msg', e); });
-  }
+      $('#btn-account').addEventListener('click', () => accountDialog.showModal());
+      $('#close-account').addEventListener('click', () => accountDialog.close());
+      accountDialog.addEventListener('click', event => { if (event.target === accountDialog) accountDialog.close(); });
+      accountDialog.addEventListener('close', () => {
+        profileForm.reset();
+        if (profile) {
+          profileForm.elements.username.value = profile.username;
+          message(profileMsg);
+        }
+      });
+      $('#btn-logout').addEventListener('click', () => logout('已退出登录。'));
+      $('#retry-profile').addEventListener('click', loadProfile);
+      onSubmit(profileForm, profileMsg, async () => {
+        const values = accountValues(profileForm);
+        await request('PATCH', '/api/users', values);
+        profile.username = values.username;
+        profileForm.reset();
+        profileForm.elements.username.value = values.username;
+        $('#account-name').textContent = values.username;
+        message(profileMsg, '账户资料已保存。');
+      });
 
-  function createTodo() {
-    clearMsg('#todo-msg');
-    var title = $('#todo-title').value.trim();
-    var content = $('#todo-content').value;
+      function paintTask(row, todo) {
+        const title = todo.Title || '（无标题）';
+        const fields = $('fieldset', row);
+        const check = $('.check input', row);
+        const edit = $('.edit', row);
+        const editor = $('.task-editor', row);
+        const path = '/api/todos/' + todo.ID;
+        row.classList.toggle('done', Boolean(todo.Completed));
+        check.checked = Boolean(todo.Completed);
+        check.setAttribute('aria-label', `${todo.Completed ? '取消完成' : '标记完成'}：${title}`);
+        $('.task-title', row).textContent = title;
+        $('.task-content', row).textContent = todo.Content;
+        $('.task-content', row).hidden = !todo.Content;
+        $('.task-meta', row).textContent = '#' + todo.ID + ' · ' + formatTime(todo.CreatedAt);
+        edit.setAttribute('aria-label', '编辑：' + title);
+        $('.remove', row).setAttribute('aria-label', '删除：' + title);
 
-    if (!title) return msg('#todo-msg', false, '请填写标题');
+        function setEditing(open) {
+          editor.hidden = !open;
+          edit.setAttribute('aria-expanded', String(open));
+          if (open) {
+            editor.elements.title.value = todo.Title;
+            editor.elements.content.value = todo.Content;
+            editor.elements.title.focus();
+          } else if (editor.contains(document.activeElement) || document.activeElement === document.body) {
+            edit.focus();
+          }
+        }
 
-    request('POST', '/api/todos', { title: title, content: content })
-      .then(function () {
-        $('#todo-title').value = '';
-        $('#todo-content').value = '';
-        msg('#todo-msg', true, '添加成功');
-        loadTodos();
-      })
-      .catch(function (e) { fail('#todo-msg', e); });
-  }
+        async function patchTodo(changes) {
+          // 后端的 PATCH 会覆盖三个字段；勾选时也必须保留原来的标题和备注。
+          await writeTodo('PATCH', path, { title: todo.Title, content: todo.Content, completed: todo.Completed, ...changes });
+          message(todoMsg, '待办已更新。');
+        }
 
-  // ---------- 事件绑定 ----------
+        edit.onclick = () => setEditing(editor.hidden);
+        $('.cancel', row).onclick = () => setEditing(false);
+        check.onchange = () => {
+          const completed = check.checked;
+          check.checked = Boolean(todo.Completed);
+          runAction(fields, todoMsg, () => patchTodo({ completed }));
+        };
+        editor.onsubmit = async event => {
+          event.preventDefault();
+          const saved = await runAction(fields, todoMsg, async () => {
+            const title = requiredText(editor.elements.title, '请填写待办标题');
+            await patchTodo({ title, content: editor.elements.content.value });
+          });
+          if (saved) setEditing(false);
+        };
+        $('.remove', row).onclick = () => {
+          if (!window.confirm(`确定删除「${title}」吗？`)) return;
+          runAction(fields, todoMsg, async () => {
+            await writeTodo('DELETE', path);
+            message(todoMsg, '待办已删除。');
+          });
+        };
+      }
 
-  var tabs = document.querySelectorAll('.tabs button');
-  for (var i = 0; i < tabs.length; i++) {
-    tabs[i].addEventListener('click', function () {
-      switchTab(this.getAttribute('data-tab'));
-      clearMsg('#auth-msg');
-    });
-  }
+      function renderTodos(todos) {
+        const completed = todos.filter(todo => todo.Completed).length;
+        $('#progress-count').textContent = `${completed} / ${todos.length}`;
+        $('#progress').max = Math.max(todos.length, 1);
+        $('#progress').value = completed;
+        todoList.hidden = false;
+        $('#list-state').hidden = todos.length > 0;
+        $('#list-state-text').textContent = '清单还是空的，写下第一件待办吧。';
+        // 复用已有行，刷新清单时保留其他待办尚未提交的编辑内容。
+        const previous = new Map(Array.from(todoList.children, row => [row.dataset.id, row]));
+        for (const todo of todos.sort((a, b) => a.ID - b.ID)) {
+          const id = String(todo.ID);
+          let row = previous.get(id);
+          if (!row) {
+            row = $('#task-template').content.firstElementChild.cloneNode(true);
+            row.dataset.id = id;
+            todoList.prepend(row);
+          }
+          previous.delete(id);
+          paintTask(row, todo);
+        }
+        for (const stale of previous.values()) stale.remove();
+      }
 
-  $('#btn-register').addEventListener('click', register);
-  $('#btn-login').addEventListener('click', login);
-  $('#btn-logout').addEventListener('click', doLogout);
-  $('#btn-save-info').addEventListener('click', saveInfo);
-  $('#btn-change-pwd').addEventListener('click', changePassword);
-  $('#btn-create-todo').addEventListener('click', createTodo);
-  $('#btn-theme').addEventListener('click', toggleTheme);
+      function loadTodos() {
+        const signal = session.signal;
+        $('#retry-todos').hidden = true;
+        todoList.setAttribute('aria-busy', 'true');
+        const refresh = request('GET', '/api/todos')
+          .then(data => {
+            if (refresh === latestListLoad) renderTodos(data.todos || []);
+          })
+          .catch(error => {
+            if (signal.aborted || refresh !== latestListLoad) return;
+            todoList.hidden = true;
+            $('#progress-count').textContent = '— / —';
+            $('#progress').value = 0;
+            $('#list-state').hidden = false;
+            $('#list-state-text').textContent = '清单暂未刷新：' + error.message;
+            $('#retry-todos').hidden = false;
+          })
+          .finally(() => {
+            if (signal.aborted) return;
+            // 有更新的读取在途时，等待它完成后再允许对同一行继续操作。
+            if (refresh !== latestListLoad) return latestListLoad;
+            todoList.removeAttribute('aria-busy');
+          });
+        latestListLoad = refresh;
+        return refresh;
+      }
 
-  [['#li-user', login], ['#li-pass', login],
-   ['#rg-user', register], ['#rg-pass', register], ['#rg-pass2', register],
-   ['#u-new-name', saveInfo], ['#u-new-pass', saveInfo],
-   ['#pwd-new', changePassword], ['#pwd-new2', changePassword],
-   ['#todo-title', createTodo], ['#todo-content', createTodo]].forEach(function (pair) {
-    $(pair[0]).addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); pair[1](); }
-    });
-  });
+      async function writeTodo(method, path, body) {
+        const signal = session.signal;
+        try {
+          await request(method, path, body);
+        } finally {
+          // 请求中断或其他标签页已删除任务时，同样重新读取服务端的实际清单。
+          if (!signal.aborted) await loadTodos();
+        }
+        signal.throwIfAborted();
+      }
 
-  // 另一个标签页登录/退出时，本页跟着同步
-  window.addEventListener('storage', function (e) {
-    if (e.key !== KEY) return;
-    token = localStorage.getItem(KEY) || '';
-    if (!token) {
-      logout('已在其他标签页退出登录');
-      return;
-    }
-    onLoggedIn();
-  });
+      onSubmit(createForm, todoMsg, async () => {
+        const title = requiredText(createForm.elements.title, '请填写待办标题');
+        await writeTodo('POST', '/api/todos', { title, content: createForm.elements.content.value });
+        createForm.reset();
+        $('.note-details').open = false;
+        message(todoMsg, '已添加到清单。');
+      });
+      $('#retry-todos').addEventListener('click', () => { message(todoMsg); loadTodos(); });
+      themeSelect.addEventListener('change', () => {
+        applyTheme(themeSelect.value);
+        localStorage.setItem(themeKey, themeSelect.value);
+      });
 
-  // 浏览器前进/后退从 bfcache 恢复时，重新同步 token 与服务端数据
-  window.addEventListener('pageshow', function (e) {
-    if (!e.persisted) return;
-    token = localStorage.getItem(KEY) || '';
-    if (!token) { logout(); return; }
-    render();
-    loadProfile();
-    loadTodos();
-  });
-
-  // 首屏：先定主题，再看是否有 token
-  applyTheme(localStorage.getItem(THEME_KEY) || 'nanom');
-  render();
-  if (token) onLoggedIn();
-})();
-</script>
+      window.addEventListener('storage', event => {
+        if (event.key === themeKey || event.key === null) applyTheme(localStorage.getItem(themeKey));
+        if (event.key !== tokenKey && event.key !== null) return;
+        const stored = localStorage.getItem(tokenKey) || '';
+        if (stored === token) return;
+        showSession(stored);
+        if (!stored) message(authMsg, '已在其他标签页退出登录。');
+      });
+      window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        applyTheme(localStorage.getItem(themeKey));
+        const stored = localStorage.getItem(tokenKey) || '';
+        if (stored !== token) {
+          showSession(stored);
+        } else if (token) {
+          if (!accountDialog.open) loadProfile();
+          loadTodos();
+        }
+      });
+      applyTheme(localStorage.getItem(themeKey));
+      showSession(localStorage.getItem(tokenKey) || '');
+    })();
+  </script>
 </body>
 </html>
