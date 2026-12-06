@@ -25,7 +25,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		}
 
 		// 解析token获取username
-		username, userID, err := utils.ParseJWT(token)
+		username, userID, ver, err := utils.ParseJWT(token)
 		if err != nil {
 			log.Printf("failed to prase token, error = %v", err)
 			ctx.JSON(http.StatusUnauthorized, gin.H{"error":"登录失效,请重新登录"})
@@ -36,11 +36,17 @@ func AuthMiddleware() gin.HandlerFunc {
 		// 设置上下文的username
 		ctx.Set("username", username)
 
-		// 判断用户是否被删除并获取id
+		// 判断用户是否被删除并获取id和ver
 		var user models.User
 		if err := global.DB.First(&user, userID).Error; err != nil {
 			log.Printf("failed to login, error = %v", err)
 			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "登录失效,请重新登录"})
+			ctx.Abort()
+			return
+		}
+
+		if ver != user.TokenVersion {
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
 			ctx.Abort()
 			return
 		}

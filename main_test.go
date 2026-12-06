@@ -214,7 +214,7 @@ func TestProfile(t *testing.T) {
 		"userID":   uint(1),
 		"exp":      time.Now().Add(-time.Hour).Unix(),
 	})
-	signed, err := tokenTest.SignedString([]byte("secret"))
+	signed, err := tokenTest.SignedString([]byte(config.AppConfig.App.JwtSecret))
 	if err != nil {
 		t.Fatalf("签名失败: %v", err)
 	}

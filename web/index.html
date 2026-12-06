@@ -660,9 +660,32 @@
       }
 
       function logout(text, kind) {
+        // showSession('') 会把 token 清空，先留一份用于通知服务端注销。
+        const stale = token;
+        // 先清本地：界面立刻回到登录态，不必等网络。
         localStorage.removeItem(tokenKey);
         showSession('');
         message(authMsg, text, kind);
+        // 再让服务端作废这枚凭证，否则它还有 72 小时有效期，复制走就能继续访问。
+        if (stale) revokeToken(stale);
+      }
+
+      async function revokeToken(stale) {
+        try {
+          // 故意用裸 fetch：
+          // 1) 不用 request()，它在 401 时会回调 logout()，造成递归；
+          // 2) 不带 session.signal，showSession('') 已经把它 abort 了。
+          const response = await fetch('/api/users/logout', {
+            method: 'POST',
+            headers: { Authorization: stale.startsWith('Bearer ') ? stale : 'Bearer ' + stale },
+          });
+          // 401 说明凭证本来就已经失效，无需再提示。
+          if (!response.ok && response.status !== 401 && !token) {
+            message(authMsg, '本地已退出，但服务端注销失败，这枚凭证可能仍然有效。', 'error');
+          }
+        } catch {
+          if (!token) message(authMsg, '本地已退出，但服务端注销失败，这枚凭证可能仍然有效。', 'error');
+        }
       }
 
       async function loadProfile() {

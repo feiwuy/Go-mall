@@ -9,8 +9,9 @@ import (
 
 type Config struct {
 	App struct {
-		Name string
-		Port string
+		Name 	string
+		Port 	string
+		JwtSecret 	string
 	}
 	DataBase struct {
 		Host         string
