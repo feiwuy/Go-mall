@@ -6,6 +6,7 @@ import (
 	"gomall/models"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -13,16 +14,26 @@ import (
 
 // CreateTodo 给用户创建一个todo
 func CreateTodo(ctx *gin.Context) {
-	var todo models.TodoList
+	var input struct {
+		Title     string 	 `json:"title"`
+		Content   string 	 `json:"content"`
+		Completed bool 		 `json:"completed"`
+		Deadline  *time.Time `json:"deadline"`
+	}
 
-	if err := ctx.ShouldBindJSON(&todo); err != nil {
+	if err := ctx.ShouldBindJSON(&input); err != nil {
 		log.Printf("failed to create TodoList, error = %v", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
 		return
 	}
 
-	// 设置todo的ID(在中间件里定义过)
-	todo.UserID = ctx.GetUint("user_id")
+	todo := models.TodoList{
+		Title: 	   input.Title,
+		Content:   input.Content,
+		Completed: input.Completed,
+		Deadline:  input.Deadline,
+		UserID:    ctx.GetUint("user_id"),
+	}
 
 	// 给对应用户新建todo
 	if err := global.DB.Create(&todo).Error; err != nil {
@@ -31,7 +42,7 @@ func CreateTodo(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusCreated, gin.H{"msg":"创建成功", "Title":todo.Title, "Content":todo.Content, "Completed":todo.Completed, "id": todo.ID})
+	ctx.JSON(http.StatusCreated, gin.H{"msg":"创建成功", "Title":todo.Title, "Content":todo.Content, "Completed":todo.Completed, "Deadline": todo.Deadline, "id": todo.ID})
 }
 
 func GetTodos(ctx *gin.Context) {
@@ -65,9 +76,10 @@ func GetTodoByID(ctx *gin.Context) {
 
 func UpdateTodo(ctx *gin.Context) {
 	type Update struct {
-		Title		string	`json:"title"`
-		Context   	string 	`json:"content"`
-		Completed 	bool   	`json:"completed"`
+		Title		string	   	`json:"title"`
+		Context   	string 	    `json:"content"`
+		Completed 	bool   		`json:"completed"`
+		Deadline	*time.Time 	`json:"deadline"`
 	}
 	var update Update
 
@@ -93,6 +105,7 @@ func UpdateTodo(ctx *gin.Context) {
 	todo.Title = update.Title
 	todo.Content = update.Context
 	todo.Completed = update.Completed
+	todo.Deadline = update.Deadline
 
 	if err := global.DB.Save(&todo).Error; err != nil {
 		log.Printf("failed to update todo, error = %v", err)
