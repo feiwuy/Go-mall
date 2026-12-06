@@ -98,7 +98,7 @@ func Login(ctx *gin.Context) {
 		return
 	}
 
-	token, err := utils.GetToken(user.Username, user.ID)
+	token, err := utils.GetToken(user.Username, user.ID, user.TokenVersion)
 	if err != nil {
 		log.Printf("failed to generate token, error = %v", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
@@ -106,6 +106,24 @@ func Login(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"token": token})
+}
+
+func Logout(ctx *gin.Context) {
+	userID := ctx.GetUint("user_id")
+ 	result := global.DB.Model(&models.User{}).Where("user_id = ?", userID).UpdateColumn("token_version", gorm.Expr("token_version + 1"))
+	if result.Error != nil {
+		log.Printf("failed to logout, error = %v", result.Error)
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		return
+	}
+	// 查看更新行数
+	if result.RowsAffected == 0 {
+		// 中间件已确认用户存在，走到这里说明数据异常
+		log.Printf("failed to logout, error = user not found, user_id = %d", userID)
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "登录失效,请重新登录"})
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"msg": "登出成功"})
 }
 
 func GetProfile(ctx *gin.Context) {

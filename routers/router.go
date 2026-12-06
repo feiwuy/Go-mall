@@ -22,6 +22,7 @@ func SetUpRouter() *gin.Engine {
 	{
 		user.POST("", controllers.Register)
 		user.POST("login", controllers.Login)
+		user.POST("logout", controllers.Logout)
 	}
 	user.Use(middleware.AuthMiddleware())
 	{

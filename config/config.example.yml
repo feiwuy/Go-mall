@@ -1,6 +1,7 @@
 app:
   name: GoMallApp
   port: :3000
+  jwtSecret: <JWT-SECRET>
 
 database:
   host: <DB-HOST>
