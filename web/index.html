@@ -248,6 +248,14 @@
       .foot .folio { font-size: 9px; letter-spacing: .05em; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+    /* 截止时间：颜色全部复用现有主题变量，六个主题都无需各自覆盖。 */
+    .task-due { margin: 6px 0 0; color: var(--muted); font: 12px/1.5 var(--mono); }
+    .task-due[data-state="soon"] { color: var(--accent); }
+    .task-due[data-state="overdue"] { color: var(--error); font-weight: 650; }
+    .task.done .task-due { color: var(--quiet); font-weight: 400; }
+    .due-field { display: grid; gap: 6px; margin-top: 11px; color: var(--muted); font-size: 13px; }
+    .due-field input { font: 13px/1.4 var(--mono); }
+    .task-editor .due-field { margin-top: 0; color: var(--ink); font-size: 14px; }
   </style>
 </head>
 <body>
@@ -411,6 +419,9 @@
               <summary>添加备注（可选）</summary>
               <label class="sr-only" for="todo-content">备注</label>
               <textarea id="todo-content" name="content" rows="2" placeholder="补充一点细节…"></textarea>
+              <label class="due-field">截止时间（可选）
+                <input type="datetime-local" name="deadline">
+              </label>
             </details>
           </fieldset>
         </form>
@@ -477,6 +488,7 @@
           <div>
             <h3 class="task-title"></h3>
             <p class="task-content"></p>
+            <p class="task-due" hidden></p>
             <p class="task-meta"></p>
           </div>
           <div class="task-tools">
@@ -491,6 +503,9 @@
         <form class="task-editor" hidden>
           <label class="field">标题<input class="plain-input" name="title" required></label>
           <label class="field">备注<textarea name="content" rows="2"></textarea></label>
+          <label class="due-field">截止时间（留空即清除）
+            <input type="datetime-local" name="deadline">
+          </label>
           <div class="form-actions">
             <button class="btn subtle cancel" type="button">取消</button>
             <button class="btn primary" type="submit">保存修改</button>
@@ -541,6 +556,40 @@
         if (!value) return '—';
         const date = new Date(value);
         return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('zh-CN');
+      }
+
+      // 截止时间统一按「本地时间」处理：
+      // datetime-local 的值没有时区后缀，new Date() 会按本地时区解析，
+      // 与后端存的时间一致，避免 UTC 与本地差 8 小时。
+      const dueSoonMs = 24 * 60 * 60 * 1000;
+
+      // 后端返回 ISO 串 → datetime-local 需要的 "YYYY-MM-DDTHH:mm"（本地时间）
+      function toLocalInput(value) {
+        if (!value) return '';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+          `T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      // datetime-local 的值 → 交给后端的 ISO 串；空值转成 null 以便清除
+      function fromLocalInput(value) {
+        if (!value) return null;
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? null : date.toISOString();
+      }
+
+      // 相对当前时间给出状态，供 CSS 上色和文案使用
+      function dueState(value, completed) {
+        if (!value) return { state: '', text: '' };
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return { state: '', text: '' };
+        const diff = date.getTime() - Date.now();
+        if (completed) return { state: 'done', text: '截止 ' + formatTime(value) };
+        if (diff < 0) return { state: 'overdue', text: '已逾期 · 截止 ' + formatTime(value) };
+        if (diff <= dueSoonMs) return { state: 'soon', text: '即将到期 · 截止 ' + formatTime(value) };
+        return { state: '', text: '截止 ' + formatTime(value) };
       }
 
       function requiredText(input, prompt) {
@@ -764,6 +813,12 @@
         $('.task-title', row).textContent = title;
         $('.task-content', row).textContent = todo.Content;
         $('.task-content', row).hidden = !todo.Content;
+        // 截止时间是可选字段：后端可能返回 null / 空串 / 字段缺失，一律按「无」处理。
+        const due = $('.task-due', row);
+        const dueInfo = dueState(todo.Deadline, Boolean(todo.Completed));
+        due.textContent = dueInfo.text;
+        due.dataset.state = dueInfo.state;
+        due.hidden = !dueInfo.text;
         $('.task-meta', row).textContent = '#' + todo.ID + ' · ' + formatTime(todo.CreatedAt);
         edit.setAttribute('aria-label', '编辑：' + title);
         $('.remove', row).setAttribute('aria-label', '删除：' + title);
@@ -774,6 +829,7 @@
           if (open) {
             editor.elements.title.value = todo.Title;
             editor.elements.content.value = todo.Content;
+            editor.elements.deadline.value = toLocalInput(todo.Deadline);
             editor.elements.title.focus();
           } else if (editor.contains(document.activeElement) || document.activeElement === document.body) {
             edit.focus();
@@ -781,8 +837,14 @@
         }
 
         async function patchTodo(changes) {
-          // 后端的 PATCH 会覆盖三个字段；勾选时也必须保留原来的标题和备注。
-          await writeTodo('PATCH', path, { title: todo.Title, content: todo.Content, completed: todo.Completed, ...changes });
+          // 后端的 PATCH 会覆盖全部字段；勾选时也必须保留原来的标题、备注和截止时间。
+          await writeTodo('PATCH', path, {
+            title: todo.Title,
+            content: todo.Content,
+            completed: todo.Completed,
+            deadline: todo.Deadline ?? null,
+            ...changes,
+          });
           message(todoMsg, '待办已更新。');
         }
 
@@ -797,7 +859,11 @@
           event.preventDefault();
           const saved = await runAction(fields, todoMsg, async () => {
             const title = requiredText(editor.elements.title, '请填写待办标题');
-            await patchTodo({ title, content: editor.elements.content.value });
+            await patchTodo({
+              title,
+              content: editor.elements.content.value,
+              deadline: fromLocalInput(editor.elements.deadline.value),
+            });
           });
           if (saved) setEditing(false);
         };
@@ -874,7 +940,11 @@
 
       onSubmit(createForm, todoMsg, async () => {
         const title = requiredText(createForm.elements.title, '请填写待办标题');
-        await writeTodo('POST', '/api/todos', { title, content: createForm.elements.content.value });
+        await writeTodo('POST', '/api/todos', {
+          title,
+          content: createForm.elements.content.value,
+          deadline: fromLocalInput(createForm.elements.deadline.value),
+        });
         createForm.reset();
         $('.note-details').open = false;
         message(todoMsg, '已添加到清单。');
