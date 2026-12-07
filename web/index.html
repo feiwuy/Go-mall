@@ -256,6 +256,25 @@
     .due-field { display: grid; gap: 6px; margin-top: 11px; color: var(--muted); font-size: 13px; }
     .due-field input { font: 13px/1.4 var(--mono); }
     .task-editor .due-field { margin-top: 0; color: var(--ink); font-size: 14px; }
+    /* 筛选 / 排序 / 分页工具条：全部复用现有主题变量，六个主题都无需各自覆盖。 */
+    .list-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 14px 0 4px; }
+    .tool-group { display: inline-flex; gap: 4px; padding: 4px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
+    .tool-group button { padding: 7px 12px; min-height: 35px; border-radius: 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .tool-group button[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 3px #0002; }
+    .tool-field { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
+    .tool-field select {
+      appearance: none; min-height: 35px; padding: 7px 30px 7px 11px; cursor: pointer;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--field); color: var(--ink); font-size: 14px;
+    }
+    .tool-field { position: relative; }
+    .tool-field::after {
+      content: ""; position: absolute; right: 12px; bottom: 15px; width: 7px; height: 7px;
+      border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg); pointer-events: none;
+    }
+    .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
+    .pager .btn { min-height: 37px; padding: 7px 13px; }
+    .pager-info { color: var(--muted); font: 12px/1.5 var(--mono); }
   </style>
 </head>
 <body>
@@ -432,11 +451,43 @@
           <span class="folio" aria-hidden="true">FIELD NOTES / 02</span>
         </div>
         <p class="notice" id="todo-msg" role="status"></p>
+        <div class="list-tools" id="list-tools">
+          <div class="tool-group" role="group" aria-label="按完成状态筛选">
+            <button type="button" data-filter="all" aria-pressed="true">全部</button>
+            <button type="button" data-filter="open" aria-pressed="false">未完成</button>
+            <button type="button" data-filter="done" aria-pressed="false">已完成</button>
+          </div>
+          <label class="tool-field">排序
+            <select id="sort-key">
+              <option value="created_at">创建时间</option>
+              <option value="deadline">截止时间</option>
+            </select>
+          </label>
+          <label class="tool-field">顺序
+            <select id="sort-order">
+              <option value="desc">降序</option>
+              <option value="asc">升序</option>
+            </select>
+          </label>
+          <label class="tool-field">每页
+            <select id="page-size">
+              <option value="0">不分页</option>
+              <option value="5">5 条</option>
+              <option value="10">10 条</option>
+              <option value="20">20 条</option>
+            </select>
+          </label>
+        </div>
         <ul class="task-list" id="todo-list" aria-label="待办事项"></ul>
         <div class="list-state" id="list-state">
           <svg class="icon state-mark" aria-hidden="true"><use href="#list-icon"/></svg>
           <p id="list-state-text" role="status">正在翻开你的清单…</p>
           <button class="btn" id="retry-todos" type="button" hidden>重新加载清单</button>
+        </div>
+        <div class="pager" id="pager" hidden>
+          <button class="btn" id="page-prev" type="button">上一页</button>
+          <span class="pager-info" id="pager-info" role="status"></span>
+          <button class="btn" id="page-next" type="button">下一页</button>
         </div>
       </section>
     </section>
@@ -536,10 +587,21 @@
       const authMsg = $('#auth-msg');
       const profileMsg = $('#profile-msg');
       const todoMsg = $('#todo-msg');
+      const filterButtons = Array.from(document.querySelectorAll('[data-filter]'));
+      const sortKeySelect = $('#sort-key');
+      const sortOrderSelect = $('#sort-order');
+      const pageSizeSelect = $('#page-size');
+      const pager = $('#pager');
+      const pagePrev = $('#page-prev');
+      const pageNext = $('#page-next');
+      const pagerInfo = $('#pager-info');
       let token = '';
       let profile = null;
       let session = new AbortController();
       let latestListLoad = null;
+      // 列表查询状态。filter/order/sort 的默认值刻意与后端默认一致，
+      // pageSize 为 0 表示不分页——此时请求就是裸 /api/todos。
+      const query = { filter: 'all', sort: 'created_at', order: 'desc', page: 1, size: 0 };
 
       function applyTheme(name) {
         themeSelect.value = name || 'nanom';
@@ -697,6 +759,19 @@
         $('#list-state').hidden = false;
         $('#list-state-text').textContent = '正在翻开你的清单…';
         $('#retry-todos').hidden = true;
+        // 换账户后回到默认视图：不分页、全量、按创建时间降序。
+        query.filter = 'all';
+        query.sort = 'created_at';
+        query.order = 'desc';
+        query.page = 1;
+        query.size = 0;
+        sortKeySelect.value = query.sort;
+        sortOrderSelect.value = query.order;
+        pageSizeSelect.value = '0';
+        for (const button of filterButtons) {
+          button.setAttribute('aria-pressed', String(button.dataset.filter === query.filter));
+        }
+        pager.hidden = true;
         message(profileMsg);
         message(todoMsg);
         switchTab('login');
@@ -801,25 +876,25 @@
       });
 
       function paintTask(row, todo) {
-        const title = todo.Title || '（无标题）';
+        const title = todo.title || '（无标题）';
         const fields = $('fieldset', row);
         const check = $('.check input', row);
         const edit = $('.edit', row);
         const editor = $('.task-editor', row);
-        const path = '/api/todos/' + todo.ID;
-        row.classList.toggle('done', Boolean(todo.Completed));
-        check.checked = Boolean(todo.Completed);
-        check.setAttribute('aria-label', `${todo.Completed ? '取消完成' : '标记完成'}：${title}`);
+        const path = '/api/todos/' + todo.id;
+        row.classList.toggle('done', Boolean(todo.completed));
+        check.checked = Boolean(todo.completed);
+        check.setAttribute('aria-label', `${todo.completed ? '取消完成' : '标记完成'}：${title}`);
         $('.task-title', row).textContent = title;
-        $('.task-content', row).textContent = todo.Content;
-        $('.task-content', row).hidden = !todo.Content;
+        $('.task-content', row).textContent = todo.content;
+        $('.task-content', row).hidden = !todo.content;
         // 截止时间是可选字段：后端可能返回 null / 空串 / 字段缺失，一律按「无」处理。
         const due = $('.task-due', row);
-        const dueInfo = dueState(todo.Deadline, Boolean(todo.Completed));
+        const dueInfo = dueState(todo.deadline, Boolean(todo.completed));
         due.textContent = dueInfo.text;
         due.dataset.state = dueInfo.state;
         due.hidden = !dueInfo.text;
-        $('.task-meta', row).textContent = '#' + todo.ID + ' · ' + formatTime(todo.CreatedAt);
+        $('.task-meta', row).textContent = '#' + todo.id + ' · ' + formatTime(todo.created_at);
         edit.setAttribute('aria-label', '编辑：' + title);
         $('.remove', row).setAttribute('aria-label', '删除：' + title);
 
@@ -827,9 +902,9 @@
           editor.hidden = !open;
           edit.setAttribute('aria-expanded', String(open));
           if (open) {
-            editor.elements.title.value = todo.Title;
-            editor.elements.content.value = todo.Content;
-            editor.elements.deadline.value = toLocalInput(todo.Deadline);
+            editor.elements.title.value = todo.title;
+            editor.elements.content.value = todo.content;
+            editor.elements.deadline.value = toLocalInput(todo.deadline);
             editor.elements.title.focus();
           } else if (editor.contains(document.activeElement) || document.activeElement === document.body) {
             edit.focus();
@@ -839,10 +914,10 @@
         async function patchTodo(changes) {
           // 后端的 PATCH 会覆盖全部字段；勾选时也必须保留原来的标题、备注和截止时间。
           await writeTodo('PATCH', path, {
-            title: todo.Title,
-            content: todo.Content,
-            completed: todo.Completed,
-            deadline: todo.Deadline ?? null,
+            title: todo.title,
+            content: todo.content,
+            completed: todo.completed,
+            deadline: todo.deadline ?? null,
             ...changes,
           });
           message(todoMsg, '待办已更新。');
@@ -852,7 +927,7 @@
         $('.cancel', row).onclick = () => setEditing(false);
         check.onchange = () => {
           const completed = check.checked;
-          check.checked = Boolean(todo.Completed);
+          check.checked = Boolean(todo.completed);
           runAction(fields, todoMsg, () => patchTodo({ completed }));
         };
         editor.onsubmit = async event => {
@@ -876,41 +951,84 @@
         };
       }
 
-      function renderTodos(todos) {
-        const completed = todos.filter(todo => todo.Completed).length;
+      function renderTodos(todos, meta = {}) {
+        const completed = todos.filter(todo => todo.completed).length;
+        const size = Number(meta.size) || 0;
+        // 分页时进度条只反映当前页，所以同时用 pager 说明全局总数，避免误读。
         $('#progress-count').textContent = `${completed} / ${todos.length}`;
         $('#progress').max = Math.max(todos.length, 1);
         $('#progress').value = completed;
         todoList.hidden = false;
         $('#list-state').hidden = todos.length > 0;
-        $('#list-state-text').textContent = '清单还是空的，写下第一件待办吧。';
+        $('#list-state-text').textContent = query.filter === 'all'
+          ? '清单还是空的，写下第一件待办吧。'
+          : '当前筛选下没有符合条件的待办。';
         // 复用已有行，刷新清单时保留其他待办尚未提交的编辑内容。
         const previous = new Map(Array.from(todoList.children, row => [row.dataset.id, row]));
-        for (const todo of todos.sort((a, b) => a.ID - b.ID)) {
-          const id = String(todo.ID);
+        // 排序交给后端，DOM 顺序必须跟着后端返回的顺序重排：
+        // 只复用旧行而不移动它，顺序会停在首次渲染的那一版；
+        // 而逐个 append 只能把单个节点挪到末尾，其余节点相对顺序不变，整批仍会乱。
+        // 所以先让所有行脱离父节点，再按后端顺序一次性追加。
+        const ordered = [];
+        for (const todo of todos) {
+          const id = String(todo.id);
           let row = previous.get(id);
-          if (!row) {
+          if (row) {
+            previous.delete(id);
+          } else {
             row = $('#task-template').content.firstElementChild.cloneNode(true);
             row.dataset.id = id;
-            todoList.prepend(row);
           }
-          previous.delete(id);
-          paintTask(row, todo);
+          ordered.push([row, todo]);
         }
         for (const stale of previous.values()) stale.remove();
+        const fragment = document.createDocumentFragment();
+        for (const [row, todo] of ordered) {
+          fragment.append(row);
+          paintTask(row, todo);
+        }
+        todoList.append(fragment);
+        renderPager(meta, size);
+      }
+
+      function renderPager(meta, size) {
+        const total = Number(meta.total);
+        const page = Number(meta.page) || query.page;
+        const pages = size > 0 && Number.isFinite(total) ? Math.max(Math.ceil(total / size), 1) : 1;
+        pager.hidden = size <= 0 || !Number.isFinite(total);
+        if (pager.hidden) return;
+        pagerInfo.textContent = `第 ${page} / ${pages} 页 · 共 ${total} 条`;
+        pagePrev.disabled = page <= 1;
+        pageNext.disabled = page >= pages;
+      }
+
+      function buildListQuery() {
+        const params = new URLSearchParams();
+        if (query.filter === 'open') params.set('completed', 'false');
+        if (query.filter === 'done') params.set('completed', 'true');
+        params.set('sort', query.sort);
+        params.set('order', query.order);
+        if (query.size > 0) {
+          params.set('page', String(query.page));
+          params.set('size', String(query.size));
+        }
+        return '/api/todos?' + params.toString();
       }
 
       function loadTodos() {
         const signal = session.signal;
         $('#retry-todos').hidden = true;
         todoList.setAttribute('aria-busy', 'true');
-        const refresh = request('GET', '/api/todos')
+        const refresh = request('GET', buildListQuery())
           .then(data => {
-            if (refresh === latestListLoad) renderTodos(data.todos || []);
+            if (refresh === latestListLoad) {
+              renderTodos(data.todos || [], { total: data.total, page: data.page, size: data.size });
+            }
           })
           .catch(error => {
             if (signal.aborted || refresh !== latestListLoad) return;
             todoList.hidden = true;
+            pager.hidden = true;
             $('#progress-count').textContent = '— / —';
             $('#progress').value = 0;
             $('#list-state').hidden = false;
@@ -925,6 +1043,13 @@
           });
         latestListLoad = refresh;
         return refresh;
+      }
+
+      // 改了筛选或排序就回到第 1 页，否则可能停在不存在的页上。
+      function applyQuery(changes) {
+        Object.assign(query, changes);
+        if (!('page' in changes)) query.page = 1;
+        loadTodos();
       }
 
       async function writeTodo(method, path, body) {
@@ -950,6 +1075,37 @@
         message(todoMsg, '已添加到清单。');
       });
       $('#retry-todos').addEventListener('click', () => { message(todoMsg); loadTodos(); });
+      for (const button of filterButtons) {
+        button.addEventListener('click', () => {
+          if (button.dataset.filter === query.filter) return;
+          for (const other of filterButtons) {
+            other.setAttribute('aria-pressed', String(other === button));
+          }
+          message(todoMsg);
+          applyQuery({ filter: button.dataset.filter });
+        });
+      }
+      sortKeySelect.addEventListener('change', () => {
+        message(todoMsg);
+        applyQuery({ sort: sortKeySelect.value });
+      });
+      sortOrderSelect.addEventListener('change', () => {
+        message(todoMsg);
+        applyQuery({ order: sortOrderSelect.value });
+      });
+      pageSizeSelect.addEventListener('change', () => {
+        message(todoMsg);
+        applyQuery({ size: Number(pageSizeSelect.value) || 0 });
+      });
+      pagePrev.addEventListener('click', () => {
+        if (query.page <= 1) return;
+        message(todoMsg);
+        applyQuery({ page: query.page - 1 });
+      });
+      pageNext.addEventListener('click', () => {
+        message(todoMsg);
+        applyQuery({ page: query.page + 1 });
+      });
       themeSelect.addEventListener('change', () => {
         applyTheme(themeSelect.value);
         localStorage.setItem(themeKey, themeSelect.value);
