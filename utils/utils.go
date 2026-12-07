@@ -21,10 +21,10 @@ func HashPwd(pwd string) (string, error) {
 func GetToken(username string, userID, tokenVersion uint) (string, error) {
 	// 载荷里放过期时间和用户名
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"username": 	username,
-		"userID":   	userID,
-		"ver": tokenVersion,
-		"exp":     		time.Now().Add(time.Hour * 72).Unix(), // 过期时间
+		"username": username,
+		"userID":   userID,
+		"ver":      tokenVersion,
+		"exp":      time.Now().Add(time.Hour * 72).Unix(), // 过期时间
 	})
 	// 用密钥进行签名, 签名不代表加密, 只是为了确保token是自己签发的
 	secret := config.AppConfig.App.JwtSecret

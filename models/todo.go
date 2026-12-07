@@ -1,15 +1,15 @@
 package models
 
 import (
-	"time"
 	"gorm.io/gorm"
+	"time"
 )
 
 type TodoList struct {
 	gorm.Model
-	Title     string	`gorm:"not null"`
-	Content   string	`gorm:"not null"`
-	Completed bool		`gorm:"not null"`
-	Deadline  *time.Time 						//deadline可选, 可为空
-	UserID    uint		`gorm:"index;not null"` // 外键. 落在todo_lists上
+	Title     string     `gorm:"not null"`
+	Content   string     `gorm:"not null"`
+	Completed bool       `gorm:"not null"`
+	Deadline  *time.Time //deadline可选, 可为空
+	UserID    uint       `gorm:"index;not null"` // 外键. 落在todo_lists上
 }

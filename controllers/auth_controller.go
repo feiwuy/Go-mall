@@ -110,7 +110,7 @@ func Login(ctx *gin.Context) {
 
 func Logout(ctx *gin.Context) {
 	userID := ctx.GetUint("user_id")
- 	result := global.DB.Model(&models.User{}).Where("user_id = ?", userID).UpdateColumn("token_version", gorm.Expr("token_version + 1"))
+	result := global.DB.Model(&models.User{}).Where("user_id = ?", userID).UpdateColumn("token_version", gorm.Expr("token_version + 1"))
 	if result.Error != nil {
 		log.Printf("failed to logout, error = %v", result.Error)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
