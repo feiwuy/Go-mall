@@ -18,6 +18,8 @@ func SetUpRouter() *gin.Engine {
 	// 打开 http://localhost:3000/ 即可
 	r.StaticFile("/", "./web/index.html")
 
+	r.Use(middleware.ErrorHandler())
+
 	user := r.Group("/api/users")
 	{
 		user.POST("", controllers.Register)

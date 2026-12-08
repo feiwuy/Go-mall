@@ -2,12 +2,12 @@ package controllers
 
 import (
 	"errors"
-	"log"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
+	"gomall/errx"
 	"gomall/global"
 	"gomall/models"
 
@@ -45,8 +45,7 @@ func CreateTodo(ctx *gin.Context) {
 	}
 
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		log.Printf("failed to create TodoList, error = %v", err)
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		reportError(ctx, errx.ErrBadRequest, err)
 		return
 	}
 
@@ -60,8 +59,7 @@ func CreateTodo(ctx *gin.Context) {
 
 	// 给对应用户新建todo
 	if err := global.DB.Create(&todo).Error; err != nil {
-		log.Printf("failed to create a todoList, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
@@ -75,7 +73,7 @@ func GetTodos(ctx *gin.Context) {
 	if raw := ctx.Query("completed"); raw != "" {
 		v, err := strconv.ParseBool(raw)
 		if err != nil {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+			reportError(ctx, errx.ErrBadRequest, err)
 			return
 		}
 		completed = &v
@@ -91,7 +89,7 @@ func GetTodos(ctx *gin.Context) {
 	if sortKey := ctx.Query("sort"); sortKey != "" {
 		c, ok := sortable[sortKey]
 		if !ok {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+			reportError(ctx, errx.ErrBadRequest, errors.New("invalid request"))
 			return
 		}
 		column = c
@@ -103,15 +101,18 @@ func GetTodos(ctx *gin.Context) {
 		order = "desc" // 降序
 	}
 	if order != "asc" && order != "desc" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		reportError(ctx, errx.ErrBadRequest, errors.New("invalid request"))
 		return
 	}
 
 	page := 1
 	if raw := ctx.Query("page"); raw != "" {
 		n, err := strconv.Atoi(raw)
-		if err != nil || n < 1 || n > 1000{
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		if err != nil || n < 1 || n > 1000 {
+			if err == nil {
+				err = errors.New("page must be between 1 and 1000")
+			}
+			reportError(ctx, errx.ErrBadRequest, err)
 			return
 		}
 		page = n
@@ -120,7 +121,10 @@ func GetTodos(ctx *gin.Context) {
 	if raw := ctx.Query("size"); raw != "" {
 		s, err := strconv.Atoi(raw)
 		if err != nil || s < 1 || s > 100 {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+			if err == nil {
+				err = errors.New("size must be between 1 and 100")
+			}
+			reportError(ctx, errx.ErrBadRequest, err)
 			return
 		}
 		size = s
@@ -136,8 +140,7 @@ func GetTodos(ctx *gin.Context) {
 	if size > 0 {
 		// 用session克隆一份statement记录count
 		if err := db.Session(&gorm.Session{}).Count(&total).Error; err != nil {
-			log.Printf("failed to get total page, error = %v", err)
-			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+			reportError(ctx, errx.ErrInternal, err)
 			return
 		}
 	}
@@ -155,8 +158,7 @@ func GetTodos(ctx *gin.Context) {
 
 	todos := make([]models.TodoList, 0)
 	if err := query.Find(&todos).Error; err != nil {
-		log.Printf("failed to get todos, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 	if size == 0 {
@@ -178,11 +180,10 @@ func GetTodoByID(ctx *gin.Context) {
 
 	if err := global.DB.Where("user_id = ? AND id = ?", ctx.GetUint("user_id"), id).First(&todo).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			ctx.JSON(http.StatusNotFound, gin.H{"error": "不存在或无权访问"})
+			reportError(ctx, errx.ErrNotFound, err)
 			return
 		}
-		log.Printf("failed to get todo, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
@@ -205,17 +206,15 @@ func UpdateTodo(ctx *gin.Context) {
 	var todo models.TodoList
 	if err := global.DB.Where("user_id = ? AND id = ?", ctx.GetUint("user_id"), id).First(&todo).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			ctx.JSON(http.StatusNotFound, gin.H{"error": "不存在或无权访问"})
+			reportError(ctx, errx.ErrNotFound, err)
 			return
 		}
-		log.Printf("failed to get todo, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
 	if err := ctx.ShouldBindJSON(&update); err != nil {
-		log.Printf("failed to update todo, error = %v", err)
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		reportError(ctx, errx.ErrBadRequest, err)
 		return
 	}
 
@@ -225,8 +224,7 @@ func UpdateTodo(ctx *gin.Context) {
 	todo.Deadline = update.Deadline
 
 	if err := global.DB.Save(&todo).Error; err != nil {
-		log.Printf("failed to update todo, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
@@ -239,17 +237,15 @@ func DelTodo(ctx *gin.Context) {
 
 	if err := global.DB.Where("user_id = ? AND id = ?", ctx.GetUint("user_id"), id).First(&todo).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			ctx.JSON(http.StatusNotFound, gin.H{"error": "不存在或无权访问"})
+			reportError(ctx, errx.ErrNotFound, err)
 			return
 		}
-		log.Printf("failed to del todo, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
 	if err := global.DB.Delete(&todo).Error; err != nil {
-		log.Printf("failed to del todo, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 	ctx.JSON(http.StatusOK, gin.H{"msg": "删除成功"})

@@ -44,22 +44,22 @@ func RegisterTest(t *testing.T, username, password string, code int) {
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 	assert.Equal(t, code, w.Code, "body=%s", w.Body.String())
-	var resp map[string]string
+	var resp map[string]any
 	switch code {
 	case http.StatusCreated:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "注册成功!", resp["msg"])
 	case http.StatusConflict:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "该用户名已被占用", resp["error"])
+		assert.Equal(t, "该用户名已被占用", resp["message"])
 	case http.StatusBadRequest:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		if username == "" {
-			assert.Equal(t, "用户名不能为空", resp["error"])
+			assert.Equal(t, "用户名不能为空", resp["message"])
 		} else if len(password) < 6 {
-			assert.Equal(t, "密码至少6位", resp["error"])
+			assert.Equal(t, "密码至少6位", resp["message"])
 		} else {
-			assert.Equal(t, "非法请求", resp["error"])
+			assert.Equal(t, "Bad request", resp["message"])
 		}
 	}
 }
@@ -75,7 +75,7 @@ func LoginTest(t *testing.T, username, password string, code int) string {
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 	assert.Equal(t, code, w.Code)
-	var resp map[string]string
+	var resp map[string]any
 	// 不同状态码有不同的测试流程
 	switch code {
 	case http.StatusOK:
@@ -83,19 +83,19 @@ func LoginTest(t *testing.T, username, password string, code int) string {
 		if resp["token"] == "" {
 			t.Fatal("登录成功但未返回token")
 		} else {
-			return resp["token"]
+			return resp["token"].(string)
 		}
 	case http.StatusUnauthorized:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "用户名或密码错误", resp["error"])
+		assert.Equal(t, "用户名或密码错误", resp["message"])
 	case http.StatusBadRequest:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "非法请求", resp["error"])
+		assert.Equal(t, "Bad request", resp["message"])
 	case http.StatusInternalServerError:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 	return ""
 }
@@ -109,7 +109,7 @@ func LogoutTest(t *testing.T, token string, code int) {
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)
 	assert.Equal(t, code, w.Code)
-	var resp map[string]string
+	var resp map[string]any
 	switch code {
 	case http.StatusOK:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -117,15 +117,15 @@ func LogoutTest(t *testing.T, token string, code int) {
 	case http.StatusUnauthorized:
 		if token == "" {
 			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-			assert.Equal(t, "Missing Authorization Header", resp["error"])
+			assert.Equal(t, "Missing Authorization Header", resp["message"])
 		} else {
 			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-			assert.Equal(t, "invalid token", resp["error"])
+			assert.Equal(t, "invalid token", resp["message"])
 		}
 	case http.StatusInternalServerError:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 }
 
@@ -178,12 +178,12 @@ func ProfileGetTest(t *testing.T, username, password string, code int, token str
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "查询成功", resp["msg"])
 	case http.StatusUnauthorized:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		if token == "" {
-			assert.Equal(t, "Missing Authorization Header", resp["error"])
+			assert.Equal(t, "Missing Authorization Header", resp["message"])
 		} else {
-			assert.Equal(t, "invalid token", resp["error"])
+			assert.Equal(t, "invalid token", resp["message"])
 		}
 	}
 }
@@ -208,25 +208,25 @@ func ProfileUpdateTest(t *testing.T, username, password, oldPassword string, cod
 	case http.StatusConflict:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "该用户名已被占用", resp["error"])
+		assert.Equal(t, "该用户名已被占用", resp["message"])
 	case http.StatusBadRequest:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		if username == "" {
-			assert.Equal(t, "用户名不能为空", resp["error"])
+			assert.Equal(t, "用户名不能为空", resp["message"])
 		} else if len(password) < 6 {
-			assert.Equal(t, "密码至少6位", resp["error"])
+			assert.Equal(t, "密码至少6位", resp["message"])
 		} else {
-			assert.Equal(t, "非法请求", resp["error"])
+			assert.Equal(t, "Bad request", resp["message"])
 		}
 	case http.StatusForbidden:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "原密码错误", resp["error"])
+		assert.Equal(t, "原密码错误", resp["message"])
 	case http.StatusInternalServerError:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 }
 
@@ -273,7 +273,7 @@ func TestProfile(t *testing.T) {
 	// 更新账号密码
 	ProfileUpdateTest(t, "", passwordNew, user.Password, http.StatusBadRequest, token)
 	ProfileUpdateTest(t, usernameNew, "1234", user.Password, http.StatusBadRequest, token)
-	ProfileUpdateTest(t, "", "1234", user.Password,  http.StatusBadRequest, token)
+	ProfileUpdateTest(t, "", "1234", user.Password, http.StatusBadRequest, token)
 	ProfileUpdateTest(t, other.Username, user.Password, user.Password, http.StatusConflict, token)
 	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password+"1", http.StatusForbidden, token)
 	// 原密码错时不能改动任何数据：旧用户名+旧密码仍可登录。
@@ -336,22 +336,22 @@ func TodoCreateTest(t *testing.T, token string, code int, todo Todo) string {
 		assert.Equal(t, "创建成功", resp.Msg)
 		return fmt.Sprintf("%d", resp.Todo.ID)
 	case http.StatusBadRequest:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "非法请求", resp["error"])
+		assert.Equal(t, "Bad request", resp["message"])
 	case http.StatusUnauthorized:
-		var resp map[string]string
+		var resp map[string]any
 		if token == "" {
 			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-			assert.Equal(t, "Missing Authorization Header", resp["error"])
+			assert.Equal(t, "Missing Authorization Header", resp["message"])
 		} else {
 			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-			assert.Equal(t, "invalid token", resp["error"])
+			assert.Equal(t, "invalid token", resp["message"])
 		}
 	case http.StatusInternalServerError:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 	return ""
 }
@@ -385,22 +385,22 @@ func TodoReadQueryTest(t *testing.T, token, query string, code int) []TodoResp {
 		assert.Equal(t, "获取成功", resp.Msg)
 		return resp.Todos
 	case http.StatusBadRequest:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "非法请求", resp["error"])
+		assert.Equal(t, "Bad request", resp["message"])
 	case http.StatusUnauthorized:
-		var resp map[string]string
+		var resp map[string]any
 		if token == "" {
 			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-			assert.Equal(t, "Missing Authorization Header", resp["error"])
+			assert.Equal(t, "Missing Authorization Header", resp["message"])
 		} else {
 			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-			assert.Equal(t, "invalid token", resp["error"])
+			assert.Equal(t, "invalid token", resp["message"])
 		}
 	case http.StatusInternalServerError:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 	return nil
 }
@@ -418,17 +418,17 @@ func TodoDeleteTest(t *testing.T, token, id string, code int) {
 
 	switch code {
 	case http.StatusOK:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "删除成功", resp["msg"])
 	case http.StatusNotFound:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "不存在或无权访问", resp["error"])
+		assert.Equal(t, "Resource not found", resp["message"])
 	case http.StatusInternalServerError:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 }
 
@@ -447,21 +447,21 @@ func TodoUpdateTest(t *testing.T, token, id string, code int, todo Todo) {
 
 	switch code {
 	case http.StatusOK:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "更新成功", resp["msg"])
 	case http.StatusNotFound:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "不存在或无权访问", resp["error"])
+		assert.Equal(t, "Resource not found", resp["message"])
 	case http.StatusBadRequest:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "非法请求", resp["error"])
+		assert.Equal(t, "Bad request", resp["message"])
 	case http.StatusInternalServerError:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 }
 
@@ -482,13 +482,13 @@ func TodoReadTest(t *testing.T, id, token string, code int) {
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "获取成功", resp["msg"])
 	case http.StatusNotFound:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "不存在或无权访问", resp["error"])
+		assert.Equal(t, "Resource not found", resp["message"])
 	case http.StatusInternalServerError:
-		var resp map[string]string
+		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+		assert.Equal(t, "Internal server error", resp["message"])
 	}
 }
 
@@ -612,9 +612,9 @@ func TestDBFailure(t *testing.T) {
 	RegisterTest(t, user.Username, user.Password, http.StatusCreated)
 	token := LoginTest(t, user.Username, user.Password, http.StatusOK)
 
-	todo := Todo {
-		Title: "test_title",
-		Content: "test_content",
+	todo := Todo{
+		Title:     "test_title",
+		Content:   "test_content",
 		Completed: false,
 	}
 
@@ -622,6 +622,6 @@ func TestDBFailure(t *testing.T) {
 	global.DB.Exec("RENAME TABLE todo_lists TO todo_lists_backup")
 	defer global.DB.Exec("RENAME TABLE todo_lists_backup TO todo_lists")
 
-    TodoReadQueryTest(t, token, "", http.StatusInternalServerError)
-    TodoCreateTest(t, token, http.StatusInternalServerError, todo)
+	TodoReadQueryTest(t, token, "", http.StatusInternalServerError)
+	TodoCreateTest(t, token, http.StatusInternalServerError, todo)
 }

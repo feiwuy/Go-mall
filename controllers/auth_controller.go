@@ -3,9 +3,9 @@ package controllers
 
 import (
 	"errors"
-	"log"
 	"net/http"
 
+	"gomall/errx"
 	"gomall/global"
 	"gomall/models"
 	"gomall/utils"
@@ -20,37 +20,34 @@ func Register(ctx *gin.Context) {
 
 	// 绑定数据给User
 	if err := ctx.ShouldBindJSON(&user); err != nil {
-		log.Printf("failed to bind user, err = %v:", err)
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		reportError(ctx, errx.ErrBadRequest, err)
 		return
 	}
 
 	if user.Username == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能为空"})
+		reportError(ctx, errx.ErrBadRequest, errors.New("username is empty"), "用户名不能为空")
 		return
 	}
 	if len(user.Password) < 6 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "密码至少6位"})
+		reportError(ctx, errx.ErrBadRequest, errors.New("password is too short"), "密码至少6位")
 		return
 	}
 
 	// 判断用户名是否被注册
 	var Count int64
 	if err := global.DB.Model(&models.User{}).Where("username = ?", user.Username).Count(&Count).Error; err != nil {
-		log.Printf("failed to register, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 	if Count > 0 {
-		ctx.JSON(http.StatusConflict, gin.H{"error": "该用户名已被占用"})
+		reportError(ctx, errx.ErrConflict, errors.New("username already exists"), "该用户名已被占用")
 		return
 	}
 
 	// 将密码加密
 	hashedPwd, err := utils.HashPwd(user.Password)
 	if err != nil {
-		log.Printf("failed to hash pwd, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
@@ -59,8 +56,7 @@ func Register(ctx *gin.Context) {
 
 	// 插入数据
 	if err := global.DB.Create(&user).Error; err != nil {
-		log.Printf("failed to insert data to database, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
@@ -75,8 +71,7 @@ func Login(ctx *gin.Context) {
 	}
 
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		log.Printf("failed to login, error = %v", err)
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		reportError(ctx, errx.ErrBadRequest, err)
 		return
 	}
 
@@ -85,24 +80,21 @@ func Login(ctx *gin.Context) {
 	// 验证用户是否存在
 	if err := global.DB.Where("username = ?", input.Username).First(&user).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "用户名或密码错误"})
+			reportError(ctx, errx.ErrUnauthorized, err, "用户名或密码错误")
 			return
 		}
-		log.Printf("failed to login, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
 	if !utils.CheckPassWord(input.Password, user.Password) {
-		log.Printf("failed to login, error = password error")
-		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "用户名或密码错误"})
+		reportError(ctx, errx.ErrUnauthorized, errors.New("invalid username or password"), "用户名或密码错误")
 		return
 	}
 
 	token, err := utils.GetToken(user.Username, user.ID, user.TokenVersion)
 	if err != nil {
-		log.Printf("failed to generate token, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
@@ -113,15 +105,13 @@ func Logout(ctx *gin.Context) {
 	userID := ctx.GetUint("user_id")
 	result := global.DB.Model(&models.User{}).Where("id = ?", userID).UpdateColumn("token_version", gorm.Expr("token_version + 1"))
 	if result.Error != nil {
-		log.Printf("failed to logout, error = %v", result.Error)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, result.Error)
 		return
 	}
 	// 查看更新行数
 	if result.RowsAffected == 0 {
 		// 中间件已确认用户存在，走到这里说明数据异常
-		log.Printf("failed to logout, error = user not found, user_id = %d", userID)
-		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "登录失效,请重新登录"})
+		reportError(ctx, errx.ErrUnauthorized, errors.New("user session is invalid"), "登录失效,请重新登录")
 		return
 	}
 	ctx.JSON(http.StatusOK, gin.H{"msg": "登出成功"})
@@ -141,23 +131,22 @@ func UpdateProfile(ctx *gin.Context) {
 	}
 
 	if err := ctx.ShouldBindJSON(&update); err != nil {
-		log.Printf("failed to generate token, error = %v", err)
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		reportError(ctx, errx.ErrBadRequest, err)
 		return
 	}
 
 	if update.OldPassworld == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "请输入原密码"})
+		reportError(ctx, errx.ErrBadRequest, errors.New("old password is empty"), "请输入原密码")
 		return
 	}
 
 	if update.Username == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能为空"})
+		reportError(ctx, errx.ErrBadRequest, errors.New("username is empty"), "用户名不能为空")
 		return
 	}
 
 	if len(update.Password) < 6 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "密码至少6位"})
+		reportError(ctx, errx.ErrBadRequest, errors.New("password is too short"), "密码至少6位")
 		return
 	}
 
@@ -166,12 +155,11 @@ func UpdateProfile(ctx *gin.Context) {
 	// 检测用户是否被占用
 	var count int64
 	if err := global.DB.Model(&models.User{}).Where("username = ? AND id != ?", update.Username, userID).Count(&count).Error; err != nil {
-		log.Printf("failed to generate token, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 	if count > 0 {
-		ctx.JSON(http.StatusConflict, gin.H{"error": "该用户名已被占用"})
+		reportError(ctx, errx.ErrConflict, errors.New("username already exists"), "该用户名已被占用")
 		return
 	}
 
@@ -179,15 +167,14 @@ func UpdateProfile(ctx *gin.Context) {
 	user := ctx.MustGet("user").(models.User)
 
 	if !utils.CheckPassWord(update.OldPassworld, user.Password) {
-		ctx.JSON(http.StatusForbidden, gin.H{"error": "原密码错误"})
+		reportError(ctx, errx.ErrForbidden, errors.New("incorrect old password"), "原密码错误")
 		return
 	}
 
 	// 将密码加密
 	hashedPwd, err := utils.HashPwd(update.Password)
 	if err != nil {
-		log.Printf("failed to hash pwd, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 
@@ -198,8 +185,7 @@ func UpdateProfile(ctx *gin.Context) {
 	user.TokenVersion++
 
 	if err := global.DB.Save(&user).Error; err != nil {
-		log.Printf("failed to update, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
 

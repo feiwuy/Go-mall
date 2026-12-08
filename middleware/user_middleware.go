@@ -2,11 +2,11 @@
 package middleware
 
 import (
+	"gomall/errx"
 	"gomall/global"
 	"gomall/models"
 	"gomall/utils"
 	"log"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
@@ -18,8 +18,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		token := ctx.GetHeader("Authorization")
 		if token == "" {
 			log.Print("failed to authorization, error = Missing Authorization Header")
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "Missing Authorization Header"})
-			// 停止接下来的任务
+			ctx.Error(errx.WithMessage(errx.ErrUnauthorized, "Missing Authorization Header"))
 			ctx.Abort()
 			return
 		}
@@ -28,7 +27,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		username, userID, ver, err := utils.ParseJWT(token)
 		if err != nil {
 			log.Printf("failed to prase token, error = %v", err)
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
+			ctx.Error(errx.WithMessage(errx.ErrUnauthorized, "invalid token"))
 			ctx.Abort()
 			return
 		}
@@ -40,13 +39,13 @@ func AuthMiddleware() gin.HandlerFunc {
 		var user models.User
 		if err := global.DB.First(&user, userID).Error; err != nil {
 			log.Printf("failed to login, error = %v", err)
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
+			ctx.Error(errx.WithMessage(errx.ErrUnauthorized, "invalid token"))
 			ctx.Abort()
 			return
 		}
 
 		if ver != user.TokenVersion {
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
+			ctx.Error(errx.WithMessage(errx.ErrUnauthorized, "invalid token"))
 			ctx.Abort()
 			return
 		}
