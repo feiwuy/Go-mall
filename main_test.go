@@ -275,13 +275,17 @@ func TestProfile(t *testing.T) {
 	ProfileUpdateTest(t, usernameNew, "1234", user.Password, http.StatusBadRequest, token)
 	ProfileUpdateTest(t, "", "1234", user.Password,  http.StatusBadRequest, token)
 	ProfileUpdateTest(t, other.Username, user.Password, user.Password, http.StatusConflict, token)
-	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password+"1", http.StatusUnauthorized, token)
+	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password+"1", http.StatusForbidden, token)
+	// 原密码错时不能改动任何数据：旧用户名+旧密码仍可登录。
+	LoginTest(t, user.Username, user.Password, http.StatusOK)
 	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password, http.StatusOK, token)
 
 	// 旧密码失效
 	LoginTest(t, user.Username, user.Password, http.StatusUnauthorized)
 	// 新密码成功
 	LoginTest(t, usernameNew, passwordNew, http.StatusOK)
+	// 改密后旧 token 作废（后端 token_version + 1）
+	ProfileGetTest(t, usernameNew, passwordNew, http.StatusUnauthorized, token)
 }
 
 type Todo struct {
