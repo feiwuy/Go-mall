@@ -21,8 +21,8 @@ func main() {
 
 	port := config.AppConfig.App.Port
 	if port == "" {
-		port = "8080"
-		log.Fatal("Failed reading port, the server will run in http://localhost:8080")
+		log.Println("Failed reading port, the server will run in http://localhost:8080")
+		port = ":8080"
 	}
 
 	// if err := r.Run(port); err != nil {
