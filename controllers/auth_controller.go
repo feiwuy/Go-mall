@@ -8,6 +8,7 @@ import (
 	"gomall/errx"
 	"gomall/global"
 	"gomall/models"
+	"gomall/response"
 	"gomall/utils"
 
 	"github.com/gin-gonic/gin"
@@ -60,7 +61,7 @@ func Register(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusCreated, gin.H{"msg": "注册成功!"})
+	response.Message(ctx, http.StatusCreated, "注册成功!")
 }
 
 // Login 存储登录逻辑
@@ -98,7 +99,7 @@ func Login(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"token": token})
+	response.Success(ctx, http.StatusOK, "登录成功", gin.H{"token": token})
 }
 
 func Logout(ctx *gin.Context) {
@@ -114,13 +115,13 @@ func Logout(ctx *gin.Context) {
 		reportError(ctx, errx.ErrUnauthorized, errors.New("user session is invalid"), "登录失效,请重新登录")
 		return
 	}
-	ctx.JSON(http.StatusOK, gin.H{"msg": "登出成功"})
+	response.Message(ctx, http.StatusOK, "登出成功")
 }
 
 func GetProfile(ctx *gin.Context) {
 	user := ctx.MustGet("user").(models.User)
 
-	ctx.JSON(http.StatusOK, gin.H{"msg": "查询成功", "user": gin.H{"id": user.ID, "username": user.Username, "created_at": user.CreatedAt}})
+	response.Success(ctx, http.StatusOK, "查询成功", gin.H{"user": gin.H{"id": user.ID, "username": user.Username, "created_at": user.CreatedAt}})
 }
 
 func UpdateProfile(ctx *gin.Context) {
@@ -189,5 +190,5 @@ func UpdateProfile(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"msg": "修改成功", "user": gin.H{"id": user.ID, "username": user.Username, "created_at": user.CreatedAt}})
+	response.Success(ctx, http.StatusOK, "修改成功", gin.H{"user": gin.H{"id": user.ID, "username": user.Username, "created_at": user.CreatedAt}})
 }

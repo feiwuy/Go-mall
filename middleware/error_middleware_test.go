@@ -2,10 +2,11 @@ package middleware
 
 import (
 	"encoding/json"
-	"gomall/errx"
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"gomall/errx"
 
 	"github.com/gin-gonic/gin"
 )
@@ -22,13 +23,14 @@ func TestErrorHandler(t *testing.T) {
 	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
 
 	var body struct {
-		Code    int    `json:"code"`
-		Message string `json:"message"`
+		Code    int             `json:"code"`
+		Data    json.RawMessage `json:"data"`
+		Message string          `json:"message"`
 	}
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if w.Code != http.StatusBadRequest || body.Code != http.StatusBadRequest || body.Message != "非法请求" {
+	if w.Code != http.StatusBadRequest || body.Code != http.StatusBadRequest || body.Message != "非法请求" || string(body.Data) != "null" {
 		t.Fatalf("unexpected response: status=%d, body=%s", w.Code, w.Body.String())
 	}
 }

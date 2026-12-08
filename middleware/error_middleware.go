@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"gomall/errx"
+	"gomall/response"
 
 	"github.com/gin-gonic/gin"
 )
@@ -19,16 +20,18 @@ func ErrorHandler() gin.HandlerFunc {
 
 		err := c.Errors.Last().Err
 		if appErr, ok := errors.AsType[*errx.AppError](err); ok {
-			c.AbortWithStatusJSON(appErr.Status, gin.H{
-				"code":    appErr.Code,
-				"message": appErr.Message,
+			c.AbortWithStatusJSON(appErr.Status, response.Response[any]{
+				Code:    appErr.Code,
+				Data:    nil,
+				Message: appErr.Message,
 			})
 			return
 		}
 
-		c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
-			"code":    500,
-			"message": "Internal server error",
+		c.AbortWithStatusJSON(http.StatusInternalServerError, response.Response[any]{
+			Code:    http.StatusInternalServerError,
+			Data:    nil,
+			Message: "Internal server error",
 		})
 	}
 }

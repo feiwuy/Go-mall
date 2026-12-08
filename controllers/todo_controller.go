@@ -10,6 +10,7 @@ import (
 	"gomall/errx"
 	"gomall/global"
 	"gomall/models"
+	"gomall/response"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -65,7 +66,7 @@ func CreateTodo(ctx *gin.Context) {
 
 	todoResponse := GetResponseTodo(todo)
 
-	ctx.JSON(http.StatusCreated, gin.H{"msg": "创建成功", "todo": todoResponse})
+	response.Success(ctx, http.StatusCreated, "创建成功", gin.H{"todo": todoResponse})
 }
 
 func GetTodos(ctx *gin.Context) {
@@ -171,7 +172,7 @@ func GetTodos(ctx *gin.Context) {
 		todosResponse[i] = GetResponseTodo(val)
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"msg": "获取成功", "todos": todosResponse, "total": total, "page": page, "size": size})
+	response.Success(ctx, http.StatusOK, "获取成功", gin.H{"todos": todosResponse, "total": total, "page": page, "size": size})
 }
 
 func GetTodoByID(ctx *gin.Context) {
@@ -189,7 +190,7 @@ func GetTodoByID(ctx *gin.Context) {
 
 	todoResponse := GetResponseTodo(todo)
 
-	ctx.JSON(http.StatusOK, gin.H{"msg": "获取成功", "todo": todoResponse})
+	response.Success(ctx, http.StatusOK, "获取成功", gin.H{"todo": todoResponse})
 }
 
 func UpdateTodo(ctx *gin.Context) {
@@ -228,7 +229,7 @@ func UpdateTodo(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"msg": "更新成功"})
+	response.Message(ctx, http.StatusOK, "更新成功")
 }
 
 func DelTodo(ctx *gin.Context) {
@@ -248,5 +249,5 @@ func DelTodo(ctx *gin.Context) {
 		reportError(ctx, errx.ErrInternal, err)
 		return
 	}
-	ctx.JSON(http.StatusOK, gin.H{"msg": "删除成功"})
+	response.Message(ctx, http.StatusOK, "删除成功")
 }

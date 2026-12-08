@@ -12,6 +12,7 @@ import (
 
 	"gomall/config"
 	"gomall/global"
+	"gomall/response"
 	"gomall/routers"
 
 	"github.com/gin-gonic/gin"
@@ -48,7 +49,7 @@ func RegisterTest(t *testing.T, username, password string, code int) {
 	switch code {
 	case http.StatusCreated:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "注册成功!", resp["msg"])
+		assert.Equal(t, "注册成功!", resp["message"])
 	case http.StatusConflict:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "该用户名已被占用", resp["message"])
@@ -80,11 +81,15 @@ func LoginTest(t *testing.T, username, password string, code int) string {
 	switch code {
 	case http.StatusOK:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		if resp["token"] == "" {
-			t.Fatal("登录成功但未返回token")
-		} else {
-			return resp["token"].(string)
+		data, ok := resp["data"].(map[string]any)
+		if !ok {
+			t.Fatal("登录成功但未返回data")
 		}
+		token, ok := data["token"].(string)
+		if !ok || token == "" {
+			t.Fatal("登录成功但未返回token")
+		}
+		return token
 	case http.StatusUnauthorized:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "用户名或密码错误", resp["message"])
@@ -113,7 +118,7 @@ func LogoutTest(t *testing.T, token string, code int) {
 	switch code {
 	case http.StatusOK:
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "登出成功", resp["msg"])
+		assert.Equal(t, "登出成功", resp["message"])
 	case http.StatusUnauthorized:
 		if token == "" {
 			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -176,7 +181,7 @@ func ProfileGetTest(t *testing.T, username, password string, code int, token str
 	case http.StatusOK:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "查询成功", resp["msg"])
+		assert.Equal(t, "查询成功", resp["message"])
 	case http.StatusUnauthorized:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -204,7 +209,7 @@ func ProfileUpdateTest(t *testing.T, username, password, oldPassword string, cod
 	case http.StatusOK:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "修改成功", resp["msg"])
+		assert.Equal(t, "修改成功", resp["message"])
 	case http.StatusConflict:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -305,12 +310,10 @@ type TodoResp struct {
 }
 
 type TodoCreateResp struct {
-	Msg  string   `json:"msg"`
 	Todo TodoResp `json:"todo"`
 }
 
 type TodoListResp struct {
-	Msg   string     `json:"msg"`
 	Todos []TodoResp `json:"todos"`
 	Total int        `json:"total"`
 	Page  int        `json:"page"`
@@ -331,10 +334,11 @@ func TodoCreateTest(t *testing.T, token string, code int, todo Todo) string {
 
 	switch code {
 	case http.StatusCreated:
-		var resp TodoCreateResp
+		var resp response.Response[TodoCreateResp]
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "创建成功", resp.Msg)
-		return fmt.Sprintf("%d", resp.Todo.ID)
+		assert.Equal(t, code, resp.Code)
+		assert.Equal(t, "创建成功", resp.Message)
+		return fmt.Sprintf("%d", resp.Data.Todo.ID)
 	case http.StatusBadRequest:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -380,10 +384,11 @@ func TodoReadQueryTest(t *testing.T, token, query string, code int) []TodoResp {
 
 	switch code {
 	case http.StatusOK:
-		var resp TodoListResp
+		var resp response.Response[TodoListResp]
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "获取成功", resp.Msg)
-		return resp.Todos
+		assert.Equal(t, code, resp.Code)
+		assert.Equal(t, "获取成功", resp.Message)
+		return resp.Data.Todos
 	case http.StatusBadRequest:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -420,7 +425,7 @@ func TodoDeleteTest(t *testing.T, token, id string, code int) {
 	case http.StatusOK:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "删除成功", resp["msg"])
+		assert.Equal(t, "删除成功", resp["message"])
 	case http.StatusNotFound:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -449,7 +454,7 @@ func TodoUpdateTest(t *testing.T, token, id string, code int, todo Todo) {
 	case http.StatusOK:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "更新成功", resp["msg"])
+		assert.Equal(t, "更新成功", resp["message"])
 	case http.StatusNotFound:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -480,7 +485,7 @@ func TodoReadTest(t *testing.T, id, token string, code int) {
 	case http.StatusOK:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "获取成功", resp["msg"])
+		assert.Equal(t, "获取成功", resp["message"])
 	case http.StatusNotFound:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
