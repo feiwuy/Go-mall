@@ -179,7 +179,7 @@ func UpdateProfile(ctx *gin.Context) {
 	user := ctx.MustGet("user").(models.User)
 
 	if !utils.CheckPassWord(update.OldPassworld, user.Password) {
-		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "原密码错误"})
+		ctx.JSON(http.StatusForbidden, gin.H{"error": "原密码错误"})
 		return
 	}
 
