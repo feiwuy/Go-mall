@@ -3,14 +3,16 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"gomall/config"
-	"gomall/routers"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"gomall/config"
+	"gomall/global"
+	"gomall/routers"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt"
@@ -84,7 +86,6 @@ func LoginTest(t *testing.T, username, password string, code int) string {
 			return resp["token"]
 		}
 	case http.StatusUnauthorized:
-		assert.Equal(t, http.StatusUnauthorized, w.Code)
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "用户名或密码错误", resp["error"])
 	case http.StatusBadRequest:
@@ -99,11 +100,40 @@ func LoginTest(t *testing.T, username, password string, code int) string {
 	return ""
 }
 
+func LogoutTest(t *testing.T, token string, code int) {
+	router := routers.SetUpRouter()
+
+	req, _ := http.NewRequest("GET", "/api/users/logout", strings.NewReader(""))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", token)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	assert.Equal(t, code, w.Code)
+	var resp map[string]string
+	switch code {
+	case http.StatusOK:
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+		assert.Equal(t, "登出成功", resp["msg"])
+	case http.StatusUnauthorized:
+		if token == "" {
+			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+			assert.Equal(t, "Missing Authorization Header", resp["error"])
+		} else {
+			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+			assert.Equal(t, "invalid token", resp["error"])
+		}
+	case http.StatusInternalServerError:
+		var resp map[string]any
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+	}
+}
+
 // 用户测试
 // 包括: 注册成功, 注册错误, 登录错误, 成功登录
 func TestUserOption(t *testing.T) {
 	// 存放本轮测试使用的信息
-	var user = User{
+	user := User{
 		Username: fmt.Sprintf("test_%d", time.Now().UnixNano()),
 		Password: "123456",
 	}
@@ -120,7 +150,15 @@ func TestUserOption(t *testing.T) {
 	LoginTest(t, user.Username+"test", user.Password, http.StatusUnauthorized)
 	LoginTest(t, user.Username, user.Password+"test", http.StatusUnauthorized)
 	// 成功登录
-	LoginTest(t, user.Username, user.Password, http.StatusOK)
+	token := LoginTest(t, user.Username, user.Password, http.StatusOK)
+
+	// 登出测试
+	LogoutTest(t, "", http.StatusUnauthorized)
+	LogoutTest(t, token+"1", http.StatusUnauthorized)
+	LogoutTest(t, token, http.StatusOK)
+	ProfileGetTest(t, user.Username, user.Password, http.StatusUnauthorized, token)
+	token = LoginTest(t, user.Username, user.Password, http.StatusOK)
+	ProfileGetTest(t, user.Username, user.Password, http.StatusOK, token)
 }
 
 func ProfileGetTest(t *testing.T, username, password string, code int, token string) {
@@ -145,16 +183,16 @@ func ProfileGetTest(t *testing.T, username, password string, code int, token str
 		if token == "" {
 			assert.Equal(t, "Missing Authorization Header", resp["error"])
 		} else {
-			assert.Equal(t, "登录失效,请重新登录", resp["error"])
+			assert.Equal(t, "invalid token", resp["error"])
 		}
 	}
 }
 
 // ProfileUpdateTest 修改模块
-func ProfileUpdateTest(t *testing.T, username, password string, code int, token string) {
+func ProfileUpdateTest(t *testing.T, username, password, oldPassword string, code int, token string) {
 	router := routers.SetUpRouter()
 
-	body := fmt.Sprintf(`{"username":%q,"password":%q}`, username, password)
+	body := fmt.Sprintf(`{"username":%q,"old_password":%q,"password":%q}`, username, oldPassword, password)
 	req, _ := http.NewRequest("PATCH", "/api/users", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", token)
@@ -192,11 +230,11 @@ func ProfileUpdateTest(t *testing.T, username, password string, code int, token 
 // 包括: 查看资料, 未登录访问, 修改用户名和密码, 旧密码失效, 新密码成功
 func TestProfile(t *testing.T) {
 	// 存放本轮测试使用的信息
-	var user = User{
+	user := User{
 		Username: fmt.Sprintf("test_%d", time.Now().UnixNano()),
 		Password: "123456",
 	}
-	var other = User{
+	other := User{
 		Username: fmt.Sprintf("test_%d", time.Now().UnixNano()),
 		Password: "123456",
 	}
@@ -229,11 +267,11 @@ func TestProfile(t *testing.T) {
 	RegisterTest(t, other.Username, other.Password, http.StatusCreated)
 
 	// 更新账号密码
-	ProfileUpdateTest(t, "", passwordNew, http.StatusBadRequest, token)
-	ProfileUpdateTest(t, usernameNew, "1234", http.StatusBadRequest, token)
-	ProfileUpdateTest(t, "", "1234", http.StatusBadRequest, token)
-	ProfileUpdateTest(t, other.Username, user.Password, http.StatusConflict, token)
-	ProfileUpdateTest(t, usernameNew, passwordNew, http.StatusOK, token)
+	ProfileUpdateTest(t, "", passwordNew, user.Password, http.StatusBadRequest, token)
+	ProfileUpdateTest(t, usernameNew, "1234", user.Password, http.StatusBadRequest, token)
+	ProfileUpdateTest(t, "", "1234", user.Password,  http.StatusBadRequest, token)
+	ProfileUpdateTest(t, other.Username, user.Password, user.Password, http.StatusConflict, token)
+	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password, http.StatusOK, token)
 
 	// 旧密码失效
 	LoginTest(t, user.Username, user.Password, http.StatusUnauthorized)
@@ -242,22 +280,39 @@ func TestProfile(t *testing.T) {
 }
 
 type Todo struct {
-	Title     string
-	Content   string
-	Completed bool
+	Title     string     `json:"title"`
+	Content   string     `json:"content"`
+	Completed bool       `json:"completed"`
+	Deadline  *time.Time `json:"deadline"`
+}
+
+type TodoResp struct {
+	ID        uint       `json:"id"`
+	Title     string     `json:"title"`
+	Content   string     `json:"content"`
+	Completed bool       `json:"completed"`
+	Deadline  *time.Time `json:"deadline"`
+	CreatedAt time.Time  `json:"created_at"`
 }
 
 type TodoCreateResp struct {
-	Msg string `json:"msg"`
-	Todo struct {
-		ID  uint   `json:"id"`
-	} `json:"todo"`
+	Msg  string   `json:"msg"`
+	Todo TodoResp `json:"todo"`
+}
+
+type TodoListResp struct {
+	Msg   string     `json:"msg"`
+	Todos []TodoResp `json:"todos"`
+	Total int        `json:"total"`
+	Page  int        `json:"page"`
+	Size  int        `json:"size"`
 }
 
 func TodoCreateTest(t *testing.T, token string, code int, todo Todo) string {
 	router := routers.SetUpRouter()
 
-	body := fmt.Sprintf(`{"title":%q,"content":%q,"completed":%t}`, todo.Title, todo.Content, todo.Completed)
+	body, err := json.Marshal(todo)
+	assert.NoError(t, err)
 	req, _ := http.NewRequest("POST", "/api/todos", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", token)
@@ -277,14 +332,68 @@ func TodoCreateTest(t *testing.T, token string, code int, todo Todo) string {
 		assert.Equal(t, "非法请求", resp["error"])
 	case http.StatusUnauthorized:
 		var resp map[string]string
-		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "登录失效,请重新登录", resp["error"])
+		if token == "" {
+			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+			assert.Equal(t, "Missing Authorization Header", resp["error"])
+		} else {
+			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+			assert.Equal(t, "invalid token", resp["error"])
+		}
 	case http.StatusInternalServerError:
 		var resp map[string]string
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
 	}
 	return ""
+}
+
+func RawBodyTest(t *testing.T, method, url, token, body string, code int) {
+	router := routers.SetUpRouter()
+
+	req, _ := http.NewRequest(method, url, strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", token)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	assert.Equal(t, code, w.Code, w.Body.String())
+}
+
+func TodoReadQueryTest(t *testing.T, token, query string, code int) []TodoResp {
+	router := routers.SetUpRouter()
+
+	url := "/api/todos" + query
+	req, _ := http.NewRequest("GET", url, strings.NewReader(""))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", token)
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, req)
+	assert.Equal(t, code, w.Code)
+
+	switch code {
+	case http.StatusOK:
+		var resp TodoListResp
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+		assert.Equal(t, "获取成功", resp.Msg)
+		return resp.Todos
+	case http.StatusBadRequest:
+		var resp map[string]string
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+		assert.Equal(t, "非法请求", resp["error"])
+	case http.StatusUnauthorized:
+		var resp map[string]string
+		if token == "" {
+			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+			assert.Equal(t, "Missing Authorization Header", resp["error"])
+		} else {
+			assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+			assert.Equal(t, "invalid token", resp["error"])
+		}
+	case http.StatusInternalServerError:
+		var resp map[string]string
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
+	}
+	return nil
 }
 
 func TodoDeleteTest(t *testing.T, token, id string, code int) {
@@ -318,7 +427,8 @@ func TodoUpdateTest(t *testing.T, token, id string, code int, todo Todo) {
 	router := routers.SetUpRouter()
 
 	url := fmt.Sprintf("/api/todos/%s", id)
-	body := fmt.Sprintf(`{"title":%q,"content":%q,"completed":%t}`, todo.Title, todo.Content, todo.Completed)
+	body, err := json.Marshal(todo)
+	assert.NoError(t, err)
 	req, _ := http.NewRequest("PATCH", url, strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", token)
@@ -373,39 +483,17 @@ func TodoReadTest(t *testing.T, id, token string, code int) {
 	}
 }
 
-func TodoReadAllTest(t *testing.T, id, token string, code int) {
-	router := routers.SetUpRouter()
-
-	req, _ := http.NewRequest("GET", "/api/todos", strings.NewReader(""))
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", token)
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, req)
-	assert.Equal(t, code, w.Code)
-
-	switch code {
-	case http.StatusOK:
-		var resp map[string]any
-		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "获取成功", resp["msg"])
-	case http.StatusInternalServerError:
-		var resp map[string]string
-		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "服务器错误,请稍后再试", resp["error"])
-	}
-}
-
 // TestTodo
-// 包括:
+// 包括: Todo的CRUD
 func TestTodo(t *testing.T) {
 	// 存放本轮测试使用的信息
-	var user = User{
+	user := User{
 		Username: fmt.Sprintf("test_%d", time.Now().UnixNano()),
 		Password: "123456",
 	}
 	RegisterTest(t, user.Username, user.Password, http.StatusCreated)
 	token := LoginTest(t, user.Username, user.Password, http.StatusOK)
-	var other = User{
+	other := User{
 		Username: fmt.Sprintf("test_%d", time.Now().UnixNano()),
 		Password: "123456",
 	}
@@ -413,25 +501,78 @@ func TestTodo(t *testing.T) {
 	tokenOther := LoginTest(t, other.Username, other.Password, http.StatusOK)
 
 	// 创建初始化todo
-	var todo = Todo{
+	todo := Todo{
 		Title:     "test",
 		Content:   "test_content",
 		Completed: false,
+		Deadline:  nil,
 	}
 
 	// 创建todo
+	TodoCreateTest(t, "", http.StatusUnauthorized, todo)
 	TodoCreateTest(t, "1", http.StatusUnauthorized, todo)
+	var FakeTodo Todo
+	TodoCreateTest(t, token, http.StatusBadRequest, FakeTodo)
 	id := TodoCreateTest(t, token, http.StatusCreated, todo)
 	assert.NotEqual(t, "", id)
+
+	// 测试不完整的body
+	RawBodyTest(t, "POST", "/api/todos", token, "", http.StatusBadRequest)
+	RawBodyTest(t, "POST", "/api/todos", token, `{"title":`, http.StatusBadRequest)
+	RawBodyTest(t, "POST", "/api/todos", token, `{"title":"a","deadline":"1314-1314-521"}`, http.StatusBadRequest)
+	RawBodyTest(t, "PATCH", "/api/todos/"+id, token, `{"title":`, http.StatusBadRequest)
+	RawBodyTest(t, "POST", "/api/users", "", `{"username":`, http.StatusBadRequest)
+
+	// 三个不同截止时间
+	now := time.Now()
+	todo.Deadline = &now
+	TodoCreateTest(t, token, http.StatusCreated, todo)
+	pre := now.Add(-24 * time.Hour)
+	todo.Deadline = &pre
+	TodoCreateTest(t, token, http.StatusCreated, todo)
+	after := now.Add(24 * time.Hour)
+	todo.Deadline = &after
+	TodoCreateTest(t, token, http.StatusCreated, todo)
 
 	// 读取todo
 	TodoReadTest(t, id, tokenOther, http.StatusNotFound)
 	TodoReadTest(t, "fakeID", token, http.StatusNotFound)
+	TodoReadTest(t, id, "", http.StatusUnauthorized)
 	TodoReadTest(t, id, token, http.StatusOK)
-	TodoReadAllTest(t, id, token, http.StatusOK)
+	TodoReadQueryTest(t, "", "", http.StatusUnauthorized)
+	TodoReadQueryTest(t, token, "", http.StatusOK)
+
+	// 代办筛选
+	TodoReadQueryTest(t, token, "?completed=true", http.StatusOK)
+	TodoReadQueryTest(t, token, "?completed=false", http.StatusOK)
+	TodoReadQueryTest(t, token, "?completed=abc", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?completed=", http.StatusOK)
+	// 代办排序
+	TodoReadQueryTest(t, token, "?sort=created_at&order=asc", http.StatusOK)
+	TodoReadQueryTest(t, token, "?sort=created_at&order=desc", http.StatusOK)
+	TodoReadQueryTest(t, token, "?sort=deadline&order=asc", http.StatusOK)
+	TodoReadQueryTest(t, token, "?sort=deadline&order=desc", http.StatusOK)
+	TodoReadQueryTest(t, token, "?sort=id&order=desc", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?sort=id%3BDROP", http.StatusBadRequest) // %3B表示;
+	TodoReadQueryTest(t, token, "?order=up", http.StatusBadRequest)
+	// 分页
+	TodoReadQueryTest(t, token, "?size=2&page=1", http.StatusOK)
+	TodoReadQueryTest(t, token, "?size=2&page=0", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?size=2&page=100", http.StatusOK)
+	TodoReadQueryTest(t, token, "?size=2&page=10000", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?page=101", http.StatusOK)
+	TodoReadQueryTest(t, token, "?page=0", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?page=-1", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?page=abc", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?size=101", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?size=0", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?size=-1", http.StatusBadRequest)
+	TodoReadQueryTest(t, token, "?size=abc", http.StatusBadRequest)
+	// 组合
+	TodoReadQueryTest(t, token, "?completed=false&sort=deadline&order=asc&size=2&page=1", http.StatusOK)
 
 	// 更新后的todo
-	var todoNew = Todo{
+	todoNew := Todo{
 		Title:     "test2",
 		Content:   "test_content2",
 		Completed: true,
@@ -440,7 +581,9 @@ func TestTodo(t *testing.T) {
 	// 更新todo
 	TodoUpdateTest(t, token, id+"1", http.StatusNotFound, todoNew)
 	TodoUpdateTest(t, token+"1", id, http.StatusUnauthorized, todoNew)
+	TodoUpdateTest(t, tokenOther, id, http.StatusNotFound, todoNew)
 	TodoUpdateTest(t, token, id, http.StatusOK, todoNew)
+	TodoReadTest(t, id, token, http.StatusOK)
 
 	// 删除todo
 	TodoDeleteTest(t, token, id+"1", http.StatusNotFound)
@@ -448,4 +591,28 @@ func TestTodo(t *testing.T) {
 	TodoDeleteTest(t, token, "fakeID", http.StatusNotFound)
 	TodoDeleteTest(t, tokenOther, id, http.StatusNotFound)
 	TodoDeleteTest(t, token, id, http.StatusOK)
+	TodoReadTest(t, id, token, http.StatusNotFound)
+	TodoDeleteTest(t, token, id, http.StatusNotFound)
+}
+
+func TestDBFailure(t *testing.T) {
+	user := User{
+		Username: fmt.Sprintf("test_%d", time.Now().UnixNano()),
+		Password: "123456",
+	}
+	RegisterTest(t, user.Username, user.Password, http.StatusCreated)
+	token := LoginTest(t, user.Username, user.Password, http.StatusOK)
+
+	todo := Todo {
+		Title: "test_title",
+		Content: "test_content",
+		Completed: false,
+	}
+
+	// 临时把 todo 表改名，业务 SQL 必失败，但 users 表正常
+	global.DB.Exec("RENAME TABLE todo_lists TO todo_lists_backup")
+	defer global.DB.Exec("RENAME TABLE todo_lists_backup TO todo_lists")
+
+    TodoReadQueryTest(t, token, "", http.StatusInternalServerError)
+    TodoCreateTest(t, token, http.StatusInternalServerError, todo)
 }

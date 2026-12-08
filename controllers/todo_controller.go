@@ -38,7 +38,7 @@ func GetResponseTodo(todo models.TodoList) TodoResponse {
 // CreateTodo 给用户创建一个todo
 func CreateTodo(ctx *gin.Context) {
 	var input struct {
-		Title     string     `json:"title"`
+		Title     string     `json:"title" binding:"required"`
 		Content   string     `json:"content"`
 		Completed bool       `json:"completed"`
 		Deadline  *time.Time `json:"deadline"`
@@ -110,7 +110,7 @@ func GetTodos(ctx *gin.Context) {
 	page := 1
 	if raw := ctx.Query("page"); raw != "" {
 		n, err := strconv.Atoi(raw)
-		if err != nil || n < 1 {
+		if err != nil || n < 1 || n > 1000{
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
 			return
 		}
@@ -160,7 +160,7 @@ func GetTodos(ctx *gin.Context) {
 		return
 	}
 	if size == 0 {
-		// 不分页时totaal=len(todos)
+		// 不分页时total=len(todos)
 		total = int64(len(todos))
 	}
 
@@ -195,7 +195,7 @@ func GetTodoByID(ctx *gin.Context) {
 func UpdateTodo(ctx *gin.Context) {
 	type Update struct {
 		Title     string     `json:"title"`
-		Context   string     `json:"content"`
+		Content   string     `json:"content"`
 		Completed bool       `json:"completed"`
 		Deadline  *time.Time `json:"deadline"`
 	}
@@ -221,7 +221,7 @@ func UpdateTodo(ctx *gin.Context) {
 	}
 
 	todo.Title = update.Title
-	todo.Content = update.Context
+	todo.Content = update.Content
 	todo.Completed = update.Completed
 	todo.Deadline = update.Deadline
 
