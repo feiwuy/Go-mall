@@ -203,5 +203,5 @@ func UpdateProfile(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"msg": "修改成功", "user": gin.H{"user": gin.H{"id": user.ID, "username": user.Username, "created_at": user.CreatedAt}}})
+	ctx.JSON(http.StatusOK, gin.H{"msg": "修改成功", "user": gin.H{"id": user.ID, "username": user.Username, "created_at": user.CreatedAt}})
 }
