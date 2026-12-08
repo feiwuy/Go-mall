@@ -28,7 +28,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		username, userID, ver, err := utils.ParseJWT(token)
 		if err != nil {
 			log.Printf("failed to prase token, error = %v", err)
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "登录失效,请重新登录"})
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
 			ctx.Abort()
 			return
 		}
@@ -40,7 +40,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		var user models.User
 		if err := global.DB.First(&user, userID).Error; err != nil {
 			log.Printf("failed to login, error = %v", err)
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "登录失效,请重新登录"})
+			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
 			ctx.Abort()
 			return
 		}

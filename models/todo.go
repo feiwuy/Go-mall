@@ -7,7 +7,7 @@ import (
 
 type TodoList struct {
 	gorm.Model
-	Title     string     `gorm:"not null"`
+	Title     string     `gorm:"not null;required"`
 	Content   string     `gorm:"not null"`
 	Completed bool       `gorm:"not null"`
 	Deadline  *time.Time //deadline可选, 可为空

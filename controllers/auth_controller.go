@@ -3,11 +3,12 @@ package controllers
 
 import (
 	"errors"
+	"log"
+	"net/http"
+
 	"gomall/global"
 	"gomall/models"
 	"gomall/utils"
-	"log"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -110,7 +111,7 @@ func Login(ctx *gin.Context) {
 
 func Logout(ctx *gin.Context) {
 	userID := ctx.GetUint("user_id")
-	result := global.DB.Model(&models.User{}).Where("user_id = ?", userID).UpdateColumn("token_version", gorm.Expr("token_version + 1"))
+	result := global.DB.Model(&models.User{}).Where("id = ?", userID).UpdateColumn("token_version", gorm.Expr("token_version + 1"))
 	if result.Error != nil {
 		log.Printf("failed to logout, error = %v", result.Error)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
@@ -134,13 +135,19 @@ func GetProfile(ctx *gin.Context) {
 
 func UpdateProfile(ctx *gin.Context) {
 	var update struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
+		Username     string `json:"username"`
+		OldPassworld string `json:"old_password"`
+		Password     string `json:"password"`
 	}
 
 	if err := ctx.ShouldBindJSON(&update); err != nil {
 		log.Printf("failed to generate token, error = %v", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+		return
+	}
+
+	if update.OldPassworld == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "请输入原密码"})
 		return
 	}
 
@@ -171,6 +178,11 @@ func UpdateProfile(ctx *gin.Context) {
 	// 查找用户
 	user := ctx.MustGet("user").(models.User)
 
+	if !utils.CheckPassWord(update.OldPassworld, user.Password) {
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "原密码错误"})
+		return
+	}
+
 	// 将密码加密
 	hashedPwd, err := utils.HashPwd(update.Password)
 	if err != nil {
@@ -183,6 +195,7 @@ func UpdateProfile(ctx *gin.Context) {
 	user.Username = update.Username
 	// 修改密码为加密后的
 	user.Password = hashedPwd
+	user.TokenVersion++
 
 	if err := global.DB.Save(&user).Error; err != nil {
 		log.Printf("failed to update, error = %v", err)
