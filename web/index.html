@@ -508,11 +508,14 @@
         <div><dt>用户编号</dt><dd id="u-id">—</dd></div>
         <div><dt>注册时间</dt><dd id="u-created">—</dd></div>
       </dl>
-      <p class="dialog-copy">保存时会同时更新用户名和密码。只改密码时，保留当前用户名即可。</p>
+      <p class="dialog-copy">保存时会同时更新用户名和密码，需要先验证当前密码。修改成功后当前登录会失效，需要重新登录。</p>
       <form id="profile-form">
         <fieldset class="stack" aria-label="修改账户资料" disabled>
           <label class="field">用户名
             <input class="plain-input" name="username" autocomplete="username" required>
+          </label>
+          <label class="field">当前密码
+            <input class="plain-input" name="old_password" type="password" placeholder="验证身份用" autocomplete="current-password" required>
           </label>
           <label class="field">新密码
             <input class="plain-input" name="password" type="password" placeholder="至少 6 位" autocomplete="new-password" minlength="6" required>
@@ -665,7 +668,12 @@
         const password = form.elements.password.value;
         if (password.length < 6) throw new Error('密码至少 6 位');
         if (password !== form.elements.confirm.value) throw new Error('两次输入的密码不一致');
-        return { username, password };
+        // 注册表单没有「当前密码」字段，只有修改资料时才带上。
+        const oldField = form.elements.old_password;
+        if (!oldField) return { username, password };
+        const oldPassword = requiredText(oldField, '请填写当前密码');
+        if (oldPassword === password) throw new Error('新密码不能与当前密码相同');
+        return { username, password, old_password: oldPassword };
       }
 
       async function request(method, path, body, authenticated = true) {
