@@ -189,7 +189,6 @@ func GetTodoByID(ctx *gin.Context) {
 	todoResponse := GetResponseTodo(todo)
 
 	ctx.JSON(http.StatusOK, gin.H{"msg": "获取成功", "todo": todoResponse})
-	// ctx.JSON(http.StatusOK, gin.H{"msg": "获取成功", "Title": todo.Title, "Content": todo.Content, "Completed": todo.Completed, "id": todo.ID})
 }
 
 func UpdateTodo(ctx *gin.Context) {
