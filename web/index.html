@@ -791,7 +791,7 @@
         }
       }
 
-      function logout(text, kind) {
+      function logout(text, kind, revoke = true) {
         // showSession('') 会把 token 清空，先留一份用于通知服务端注销。
         const stale = token;
         // 先清本地：界面立刻回到登录态，不必等网络。
@@ -799,7 +799,8 @@
         showSession('');
         message(authMsg, text, kind);
         // 再让服务端作废这枚凭证，否则它还有 72 小时有效期，复制走就能继续访问。
-        if (stale) revokeToken(stale);
+        // 改密后凭证已被后端作废，revoke 传 false 省掉这次注定 401 的请求。
+        if (stale && revoke) revokeToken(stale);
       }
 
       async function revokeToken(stale) {
@@ -808,7 +809,7 @@
           // 1) 不用 request()，它在 401 时会回调 logout()，造成递归；
           // 2) 不带 session.signal，showSession('') 已经把它 abort 了。
           const response = await fetch('/api/users/logout', {
-            method: 'POST',
+            method: 'GET',
             headers: { Authorization: stale.startsWith('Bearer ') ? stale : 'Bearer ' + stale },
           });
           // 401 说明凭证本来就已经失效，无需再提示。
@@ -875,12 +876,12 @@
       $('#retry-profile').addEventListener('click', loadProfile);
       onSubmit(profileForm, profileMsg, async () => {
         const values = accountValues(profileForm);
+        // 后端在改密成功后会把 token_version 加一，这枚凭证立刻作废。
+        // 这里不能继续持有它，否则下一次请求会 401 并提示「登录已失效」，
+        // 用户会以为刚才的修改没生效。
         await request('PATCH', '/api/users', values);
-        profile.username = values.username;
         profileForm.reset();
-        profileForm.elements.username.value = values.username;
-        $('#account-name').textContent = values.username;
-        message(profileMsg, '账户资料已保存。');
+        logout('账户资料已更新，请用新密码重新登录。', 'success', false);
       });
 
       function paintTask(row, todo) {

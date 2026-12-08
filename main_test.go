@@ -219,6 +219,10 @@ func ProfileUpdateTest(t *testing.T, username, password, oldPassword string, cod
 		} else {
 			assert.Equal(t, "非法请求", resp["error"])
 		}
+	case http.StatusUnauthorized:
+		var resp map[string]any
+		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
+		assert.Equal(t, "原密码错误", resp["error"])
 	case http.StatusInternalServerError:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -271,6 +275,7 @@ func TestProfile(t *testing.T) {
 	ProfileUpdateTest(t, usernameNew, "1234", user.Password, http.StatusBadRequest, token)
 	ProfileUpdateTest(t, "", "1234", user.Password,  http.StatusBadRequest, token)
 	ProfileUpdateTest(t, other.Username, user.Password, user.Password, http.StatusConflict, token)
+	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password+"1", http.StatusUnauthorized, token)
 	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password, http.StatusOK, token)
 
 	// 旧密码失效
