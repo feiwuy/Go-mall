@@ -219,7 +219,7 @@ func ProfileUpdateTest(t *testing.T, username, password, oldPassword string, cod
 		} else {
 			assert.Equal(t, "非法请求", resp["error"])
 		}
-	case http.StatusUnauthorized:
+	case http.StatusForbidden:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
 		assert.Equal(t, "原密码错误", resp["error"])
