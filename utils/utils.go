@@ -3,9 +3,10 @@ package utils
 
 import (
 	"errors"
-	"gomall/config"
 	"strings"
 	"time"
+
+	"gomall/config"
 
 	"github.com/golang-jwt/jwt"
 	"golang.org/x/crypto/bcrypt"
@@ -55,7 +56,6 @@ func ParseJWT(tokenstring string) (string, uint, uint, error) {
 		secret := config.AppConfig.App.JwtSecret
 		return []byte(secret), nil
 	})
-
 	if err != nil {
 		return "", 0, 0, err
 	}

@@ -2,14 +2,15 @@ package main
 
 import (
 	"context"
-	"gomall/config"
-	"gomall/routers"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"gomall/config"
+	"gomall/routers"
 )
 
 func main() {

@@ -2,11 +2,12 @@
 package middleware
 
 import (
+	"log"
+
 	"gomall/errx"
 	"gomall/global"
 	"gomall/models"
 	"gomall/utils"
-	"log"
 
 	"github.com/gin-gonic/gin"
 )

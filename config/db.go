@@ -2,10 +2,11 @@ package config
 
 import (
 	"fmt"
-	"gomall/global"
-	"gomall/models"
 	"log"
 	"time"
+
+	"gomall/global"
+	"gomall/models"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
@@ -20,7 +21,6 @@ func InitDB() {
 	}
 
 	sqlDB, err := db.DB()
-
 	if err != nil {
 		log.Fatalf("Failed to configure database, error: %v", err)
 	}

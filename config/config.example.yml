@@ -11,5 +11,3 @@ database:
   name: go_mall_db
   maxidleconns: 10
   maxopenconns: 100
-
-
