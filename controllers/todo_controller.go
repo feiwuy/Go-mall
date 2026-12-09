@@ -110,7 +110,7 @@ func GetTodos(ctx *gin.Context) {
 	page := 1
 	if raw := ctx.Query("page"); raw != "" {
 		n, err := strconv.Atoi(raw)
-		if err != nil || n < 1 || n > 1000{
+		if err != nil || n < 1 || n > 1000 {
 			ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
 			return
 		}

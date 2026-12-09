@@ -146,56 +146,57 @@ func UpdateProfile(ctx *gin.Context) {
 		return
 	}
 
-	if update.OldPassworld == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "请输入原密码"})
-		return
-	}
-
-	if update.Username == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能为空"})
-		return
-	}
-
-	if len(update.Password) < 6 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "密码至少6位"})
-		return
-	}
-
-	userID := ctx.GetUint("user_id")
-
-	// 检测用户是否被占用
-	var count int64
-	if err := global.DB.Model(&models.User{}).Where("username = ? AND id != ?", update.Username, userID).Count(&count).Error; err != nil {
-		log.Printf("failed to generate token, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
-		return
-	}
-	if count > 0 {
-		ctx.JSON(http.StatusConflict, gin.H{"error": "该用户名已被占用"})
+	if update.Password == "" && update.Username == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
 		return
 	}
 
 	// 查找用户
+	userID := ctx.GetUint("user_id")
 	user := ctx.MustGet("user").(models.User)
 
-	if !utils.CheckPassWord(update.OldPassworld, user.Password) {
-		ctx.JSON(http.StatusForbidden, gin.H{"error": "原密码错误"})
-		return
+	// 如果有新密码
+	if update.Password != "" {
+		if update.OldPassworld == "" {
+			ctx.JSON(http.StatusForbidden, gin.H{"error": "请输入原密码"})
+			return
+		}
+		if len(update.Password) < 6 {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "密码至少6位"})
+			return
+		}
+		if !utils.CheckPassWord(update.OldPassworld, user.Password) {
+			ctx.JSON(http.StatusForbidden, gin.H{"error": "原密码错误"})
+			return
+		}
+
+		// 将密码加密
+		hashedPwd, err := utils.HashPwd(update.Password)
+		if err != nil {
+			log.Printf("failed to hash pwd, error = %v", err)
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+			return
+		}
+		// 修改密码为加密后的
+		user.Password = hashedPwd
+		user.TokenVersion++
 	}
 
-	// 将密码加密
-	hashedPwd, err := utils.HashPwd(update.Password)
-	if err != nil {
-		log.Printf("failed to hash pwd, error = %v", err)
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
-		return
+	if update.Username != "" {
+		// 检测用户是否被占用
+		var count int64
+		if err := global.DB.Model(&models.User{}).Where("username = ? AND id != ?", update.Username, userID).Count(&count).Error; err != nil {
+			log.Printf("failed to update user, error = %v", err)
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+			return
+		}
+		if count > 0 {
+			ctx.JSON(http.StatusConflict, gin.H{"error": "该用户名已被占用"})
+			return
+		}
+		// 更新用户信息
+		user.Username = update.Username
 	}
-
-	// 更新用户信息
-	user.Username = update.Username
-	// 修改密码为加密后的
-	user.Password = hashedPwd
-	user.TokenVersion++
 
 	if err := global.DB.Save(&user).Error; err != nil {
 		log.Printf("failed to update, error = %v", err)
