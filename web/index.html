@@ -508,20 +508,20 @@
         <div><dt>用户编号</dt><dd id="u-id">—</dd></div>
         <div><dt>注册时间</dt><dd id="u-created">—</dd></div>
       </dl>
-      <p class="dialog-copy">保存时会同时更新用户名和密码，需要先验证当前密码。修改成功后当前登录会失效，需要重新登录。</p>
+      <p class="dialog-copy">用户名必填。密码留空表示只修改用户名；填写新密码时必须同时填写当前密码，修改成功后当前登录会失效，需要重新登录。</p>
       <form id="profile-form">
         <fieldset class="stack" aria-label="修改账户资料" disabled>
           <label class="field">用户名
             <input class="plain-input" name="username" autocomplete="username" required>
           </label>
           <label class="field">当前密码
-            <input class="plain-input" name="old_password" type="password" placeholder="验证身份用" autocomplete="current-password" required>
+            <input class="plain-input" name="old_password" type="password" placeholder="仅修改密码时需要" autocomplete="current-password">
           </label>
           <label class="field">新密码
-            <input class="plain-input" name="password" type="password" placeholder="至少 6 位" autocomplete="new-password" minlength="6" required>
+            <input class="plain-input" name="password" type="password" placeholder="留空则不修改密码" autocomplete="new-password" minlength="6">
           </label>
           <label class="field">确认新密码
-            <input class="plain-input" name="confirm" type="password" placeholder="再输入一次新密码" autocomplete="new-password" minlength="6" required>
+            <input class="plain-input" name="confirm" type="password" placeholder="再输入一次新密码" autocomplete="new-password" minlength="6">
           </label>
           <button class="btn primary" type="submit">保存修改</button>
         </fieldset>
@@ -666,12 +666,23 @@
       function accountValues(form) {
         const username = requiredText(form.elements.username, '请填写用户名');
         const password = form.elements.password.value;
+        // 注册表单没有「当前密码」字段；资料表单有，但只在修改密码时才必填。
+        const oldField = form.elements.old_password;
+        if (!oldField) {
+          // 注册：密码必填。
+          if (password.length < 6) throw new Error('密码至少 6 位');
+          if (password !== form.elements.confirm.value) throw new Error('两次输入的密码不一致');
+          return { username, password };
+        }
+        // 资料表单：密码留空表示只改用户名，此时不带 old_password，
+        // 后端才会跳过原密码校验和 token_version 自增。
+        if (!password) {
+          if (form.elements.confirm.value) throw new Error('请先填写新密码，或把确认框也清空');
+          return { username };
+        }
         if (password.length < 6) throw new Error('密码至少 6 位');
         if (password !== form.elements.confirm.value) throw new Error('两次输入的密码不一致');
-        // 注册表单没有「当前密码」字段，只有修改资料时才带上。
-        const oldField = form.elements.old_password;
-        if (!oldField) return { username, password };
-        const oldPassword = requiredText(oldField, '请填写当前密码');
+        const oldPassword = requiredText(oldField, '修改密码需要填写当前密码');
         if (oldPassword === password) throw new Error('新密码不能与当前密码相同');
         return { username, password, old_password: oldPassword };
       }
@@ -876,12 +887,20 @@
       $('#retry-profile').addEventListener('click', loadProfile);
       onSubmit(profileForm, profileMsg, async () => {
         const values = accountValues(profileForm);
-        // 后端在改密成功后会把 token_version 加一，这枚凭证立刻作废。
-        // 这里不能继续持有它，否则下一次请求会 401 并提示「登录已失效」，
-        // 用户会以为刚才的修改没生效。
         await request('PATCH', '/api/users', values);
         profileForm.reset();
-        logout('账户资料已更新，请用新密码重新登录。', 'success', false);
+        // 后端只在改密码时才把 token_version 加一：
+        // - 改了密码 → 这枚凭证立刻作废，继续持有会让下次请求 401 并提示「登录已失效」，
+        //   用户会以为刚才的修改没生效，所以主动登出并说明原因；
+        // - 只改用户名 → 凭证仍有效，保持登录，只更新页面上的显示。
+        if (values.password) {
+          logout('密码已修改，请用新密码重新登录。', 'success', false);
+          return;
+        }
+        profile = { ...profile, username: values.username };
+        profileForm.elements.username.value = values.username;
+        $('#account-name').textContent = values.username;
+        message(profileMsg, '用户名已保存。');
       });
 
       function paintTask(row, todo) {

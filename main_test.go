@@ -156,16 +156,15 @@ func TestUserOption(t *testing.T) {
 	LogoutTest(t, "", http.StatusUnauthorized)
 	LogoutTest(t, token+"1", http.StatusUnauthorized)
 	LogoutTest(t, token, http.StatusOK)
-	ProfileGetTest(t, user.Username, user.Password, http.StatusUnauthorized, token)
+	ProfileGetTest(t, http.StatusUnauthorized, token)
 	token = LoginTest(t, user.Username, user.Password, http.StatusOK)
-	ProfileGetTest(t, user.Username, user.Password, http.StatusOK, token)
+	ProfileGetTest(t, http.StatusOK, token)
 }
 
-func ProfileGetTest(t *testing.T, username, password string, code int, token string) {
+func ProfileGetTest(t *testing.T, code int, token string) {
 	router := routers.SetUpRouter()
 
-	body := fmt.Sprintf(`{"username":%q,"password":%q}`, username, password)
-	req, _ := http.NewRequest("GET", "/api/users", strings.NewReader(string(body)))
+	req, _ := http.NewRequest("GET", "/api/users", strings.NewReader(string("")))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", token)
 	w := httptest.NewRecorder()
@@ -212,8 +211,8 @@ func ProfileUpdateTest(t *testing.T, username, password, oldPassword string, cod
 	case http.StatusBadRequest:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		if username == "" {
-			assert.Equal(t, "用户名不能为空", resp["error"])
+		if username == "" && password == "" {
+			assert.Equal(t, "非法请求", resp["error"])
 		} else if len(password) < 6 {
 			assert.Equal(t, "密码至少6位", resp["error"])
 		} else {
@@ -222,7 +221,11 @@ func ProfileUpdateTest(t *testing.T, username, password, oldPassword string, cod
 	case http.StatusForbidden:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
-		assert.Equal(t, "原密码错误", resp["error"])
+		if oldPassword == "" {
+			assert.Equal(t, "请输入原密码", resp["error"])
+		} else {
+			assert.Equal(t, "原密码错误", resp["error"])
+		}
 	case http.StatusInternalServerError:
 		var resp map[string]any
 		assert.NoError(t, json.Unmarshal(w.Body.Bytes(), &resp))
@@ -248,7 +251,7 @@ func TestProfile(t *testing.T) {
 	token := LoginTest(t, user.Username, user.Password, http.StatusOK)
 
 	// 查看资料
-	ProfileGetTest(t, user.Username, user.Username, http.StatusUnauthorized, "")
+	ProfileGetTest(t, http.StatusUnauthorized, "")
 	// 过期token测试
 	tokenTest := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"username": "whatever",
@@ -260,8 +263,8 @@ func TestProfile(t *testing.T) {
 		t.Fatalf("签名失败: %v", err)
 	}
 	tokenNew := "Bearer " + signed
-	ProfileGetTest(t, user.Username, user.Username, http.StatusUnauthorized, tokenNew)
-	ProfileGetTest(t, user.Username, user.Username, http.StatusOK, token)
+	ProfileGetTest(t, http.StatusUnauthorized, tokenNew)
+	ProfileGetTest(t, http.StatusOK, token)
 
 	// 新用户名和密码
 	usernameNew := fmt.Sprintf(`{"username":"test_%d"}`, time.Now().UnixNano())
@@ -271,21 +274,25 @@ func TestProfile(t *testing.T) {
 	RegisterTest(t, other.Username, other.Password, http.StatusCreated)
 
 	// 更新账号密码
-	ProfileUpdateTest(t, "", passwordNew, user.Password, http.StatusBadRequest, token)
+	ProfileUpdateTest(t, "", "", user.Password, http.StatusBadRequest, token)
 	ProfileUpdateTest(t, usernameNew, "1234", user.Password, http.StatusBadRequest, token)
-	ProfileUpdateTest(t, "", "1234", user.Password,  http.StatusBadRequest, token)
 	ProfileUpdateTest(t, other.Username, user.Password, user.Password, http.StatusConflict, token)
 	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password+"1", http.StatusForbidden, token)
+	ProfileUpdateTest(t, usernameNew, "", user.Password, http.StatusOK, token)
 	// 原密码错时不能改动任何数据：旧用户名+旧密码仍可登录。
-	LoginTest(t, user.Username, user.Password, http.StatusOK)
+	LoginTest(t, usernameNew, user.Password, http.StatusOK)
 	ProfileUpdateTest(t, usernameNew, passwordNew, user.Password, http.StatusOK, token)
 
 	// 旧密码失效
 	LoginTest(t, user.Username, user.Password, http.StatusUnauthorized)
 	// 新密码成功
-	LoginTest(t, usernameNew, passwordNew, http.StatusOK)
+	tokenNew = LoginTest(t, usernameNew, passwordNew, http.StatusOK)
 	// 改密后旧 token 作废（后端 token_version + 1）
-	ProfileGetTest(t, usernameNew, passwordNew, http.StatusUnauthorized, token)
+	ProfileGetTest(t, http.StatusUnauthorized, token)
+	// 只修改密码保留用户名
+	ProfileUpdateTest(t, "", "test_password_new", passwordNew, http.StatusOK, tokenNew)
+	ProfileGetTest(t, http.StatusUnauthorized, token)
+	LoginTest(t, usernameNew, "test_password_new", http.StatusOK)
 }
 
 type Todo struct {
@@ -612,9 +619,9 @@ func TestDBFailure(t *testing.T) {
 	RegisterTest(t, user.Username, user.Password, http.StatusCreated)
 	token := LoginTest(t, user.Username, user.Password, http.StatusOK)
 
-	todo := Todo {
-		Title: "test_title",
-		Content: "test_content",
+	todo := Todo{
+		Title:     "test_title",
+		Content:   "test_content",
 		Completed: false,
 	}
 
@@ -622,6 +629,6 @@ func TestDBFailure(t *testing.T) {
 	global.DB.Exec("RENAME TABLE todo_lists TO todo_lists_backup")
 	defer global.DB.Exec("RENAME TABLE todo_lists_backup TO todo_lists")
 
-    TodoReadQueryTest(t, token, "", http.StatusInternalServerError)
-    TodoCreateTest(t, token, http.StatusInternalServerError, todo)
+	TodoReadQueryTest(t, token, "", http.StatusInternalServerError)
+	TodoCreateTest(t, token, http.StatusInternalServerError, todo)
 }
