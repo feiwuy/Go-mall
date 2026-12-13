@@ -103,7 +103,7 @@ func LoginTest(t *testing.T, username, password string, code int) string {
 func LogoutTest(t *testing.T, token string, code int) {
 	router := routers.SetUpRouter()
 
-	req, _ := http.NewRequest("GET", "/api/users/logout", strings.NewReader(""))
+	req, _ := http.NewRequest("POST", "/api/users/logout", strings.NewReader(""))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", token)
 	w := httptest.NewRecorder()

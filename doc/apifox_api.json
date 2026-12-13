@@ -1,0 +1,2570 @@
+{
+  "apifoxProject": "1.0.0",
+  "$schema": {
+    "app": "apifox",
+    "type": "project",
+    "version": "1.2.0"
+  },
+  "info": {
+    "name": "新建项目",
+    "description": "",
+    "mockRule": {
+      "rules": [],
+      "enableSystemRule": true
+    }
+  },
+  "projectSetting": {
+    "id": "9085630",
+    "auth": {},
+    "securityScheme": {},
+    "gateway": [],
+    "language": "zh-CN",
+    "apiStatuses": [
+      "developing",
+      "testing",
+      "released",
+      "deprecated"
+    ],
+    "mockSettings": {},
+    "preProcessors": [],
+    "postProcessors": [],
+    "advancedSettings": {
+      "allowAutomationWriteAutomationCreatedSprintBranch": true,
+      "enableJsonc": false,
+      "enableBigint": false,
+      "responseValidate": true,
+      "enableTestScenarioSetting": false,
+      "enableYAPICompatScript": false,
+      "isDefaultUrlEncoding": 2,
+      "publishedDocUrlRules": {
+        "defaultRule": "RESOURCE_KEY_ONLY",
+        "resourceKeyStandard": "NEW",
+        "enableHierarchicalSlug": false
+      }
+    },
+    "initialDisabledMockIds": [],
+    "servers": [
+      {
+        "id": "default",
+        "name": "默认服务",
+        "moduleId": 8876517
+      }
+    ],
+    "cloudMock": {
+      "enable": false,
+      "security": "free",
+      "tokenKey": "apifoxToken",
+      "isCreatedAutomaticallyByDefaultConfigFromAdmin": true
+    }
+  },
+  "apiCollection": [
+    {
+      "name": "根目录",
+      "id": 99513923,
+      "auth": {},
+      "securityScheme": {},
+      "parentId": 0,
+      "serverId": "",
+      "description": "",
+      "identityPattern": {
+        "httpApi": {
+          "type": "methodAndPath",
+          "bodyType": "",
+          "fields": []
+        }
+      },
+      "shareSettings": {},
+      "visibility": "SHARED",
+      "moduleId": 8876517,
+      "preProcessors": [
+        {
+          "id": "inheritProcessors",
+          "type": "inheritProcessors",
+          "data": {}
+        }
+      ],
+      "postProcessors": [
+        {
+          "id": "inheritProcessors",
+          "type": "inheritProcessors",
+          "data": {}
+        }
+      ],
+      "inheritPostProcessors": {},
+      "inheritPreProcessors": {},
+      "items": [
+        {
+          "name": "gin-mall",
+          "id": 99932264,
+          "auth": {},
+          "securityScheme": {},
+          "parentId": 0,
+          "serverId": "",
+          "description": "",
+          "identityPattern": {
+            "httpApi": {
+              "type": "inherit",
+              "bodyType": "",
+              "fields": []
+            }
+          },
+          "shareSettings": {},
+          "visibility": "INHERITED",
+          "moduleId": 8876517,
+          "preProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "postProcessors": [
+            {
+              "id": "inheritProcessors",
+              "type": "inheritProcessors",
+              "data": {}
+            }
+          ],
+          "inheritPostProcessors": {},
+          "inheritPreProcessors": {},
+          "items": [
+            {
+              "name": "用户注册",
+              "api": {
+                "id": "538317285",
+                "method": "post",
+                "path": "/api/users",
+                "parameters": {},
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "126658581",
+                    "code": "201",
+                    "name": "已创建",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "提示信息",
+                          "description": "用户注册成功"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg"
+                      ],
+                      "required": [
+                        "msg"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "注册成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686540",
+                    "referencedResponseId": 342686540
+                  },
+                  {
+                    "id": "152337492",
+                    "code": "409",
+                    "name": "冲突",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "使用的用户名已被注册"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "用户名已被占用",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686538",
+                    "referencedResponseId": 342686538
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "注册成功",
+                    "data": "{\n    \"msg\": \"注册成功!\"\n}",
+                    "responseId": "126658581"
+                  },
+                  {
+                    "name": "用户名被占用",
+                    "data": "{\n    \"error\": \"该用户名已被占用\"\n}",
+                    "responseId": "152337492"
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "type": "object",
+                    "properties": {
+                      "username": {
+                        "type": "string",
+                        "title": "用户名",
+                        "description": "用户注册输入的用户名,不能为空/重复"
+                      },
+                      "password": {
+                        "type": "string",
+                        "title": "密码",
+                        "description": "用户注册输入的密码,至少6位"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "username",
+                      "password"
+                    ],
+                    "required": [
+                      "username",
+                      "password"
+                    ]
+                  },
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [
+                    {
+                      "mediaType": "application/json",
+                      "value": "{\n    \"username\": \"测试账号\",\n    \"password\": \"测试密码123456\"\n}"
+                    }
+                  ],
+                  "oasExtensions": ""
+                },
+                "description": "用户注册接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 16,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686538": true,
+                  "342686540": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "用户登录",
+              "api": {
+                "id": "537908317",
+                "method": "post",
+                "path": "/api/users/login",
+                "parameters": {},
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "131290467",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string",
+                          "title": "返回的jwt",
+                          "description": "登录成功后返回的jwt"
+                        }
+                      },
+                      "required": [
+                        "token"
+                      ],
+                      "x-apifox-orders": [
+                        "token"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "登录成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "163620785",
+                    "code": "400",
+                    "name": "请求有误",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "失败原因(非法请求)"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "请求参数非法",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "151393923",
+                    "code": "500",
+                    "name": "服务器内部错误",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "服务器错误",
+                          "description": "服务器内部错误"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "服务器内部错误",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "120581061",
+                    "code": "401",
+                    "name": "未认证",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "未认证",
+                          "description": "用户名或密码错误"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "用户名或密码错误",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "登录成功",
+                    "data": "{\n    \"token\": \"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso\"\n}",
+                    "responseId": "131290467"
+                  },
+                  {
+                    "name": "非法请求",
+                    "data": "{\n    \"error\": \"非法请求\"\n}",
+                    "responseId": "163620785"
+                  },
+                  {
+                    "name": "服务器内部错误",
+                    "data": "{\n    \"error\": \"服务器错误,请稍后再试\"\n}",
+                    "responseId": "151393923"
+                  },
+                  {
+                    "name": "示例 1",
+                    "data": "{\n    \"error\": \"用户名或密码错误\"\n}",
+                    "responseId": "120581061"
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "type": "object",
+                    "properties": {
+                      "username": {
+                        "type": "string",
+                        "title": "用户名",
+                        "description": "用户输入的用户名"
+                      },
+                      "password": {
+                        "type": "string",
+                        "title": "密码",
+                        "description": "用户输入的密码"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "username",
+                      "password"
+                    ],
+                    "required": [
+                      "username",
+                      "password"
+                    ]
+                  },
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [
+                    {
+                      "mediaType": "application/json",
+                      "value": "{\n    \"username\": \"测试账号\",\n    \"password\": \"123456\"\n}"
+                    }
+                  ],
+                  "oasExtensions": ""
+                },
+                "description": "用户登录接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 10,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "获取用户信息",
+              "api": {
+                "id": "546710139",
+                "method": "get",
+                "path": "/api/users",
+                "parameters": {
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "用户JWT",
+                      "type": "string",
+                      "id": "myVCKsJmuu",
+                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "165897995",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "查询成功",
+                          "description": "返回查询结果"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "title": "用户id"
+                            },
+                            "username": {
+                              "type": "string",
+                              "title": "用户名"
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "title": "用户注册时间"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "id",
+                            "username",
+                            "created_at"
+                          ],
+                          "required": [
+                            "id",
+                            "username",
+                            "created_at"
+                          ],
+                          "title": "用户信息"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg",
+                        "user"
+                      ],
+                      "required": [
+                        "msg",
+                        "user"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "查询成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686539",
+                    "referencedResponseId": 342686539
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "示例 1",
+                    "data": "{\n    \"msg\": \"查询成功\",\n    \"user\": {\n        \"created_at\": \"2026-12-10T10:11:00.324+08:00\",\n        \"id\": 63,\n        \"username\": \"测试账号\"\n    }\n}",
+                    "responseId": "165897995"
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [],
+                  "oasExtensions": ""
+                },
+                "description": "获取用户信息接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 20,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686539": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "更新用户",
+              "api": {
+                "id": "539029127",
+                "method": "patch",
+                "path": "/api/users",
+                "parameters": {
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "用户JWT",
+                      "type": "string",
+                      "id": "yObRrEszPO",
+                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "156305001",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "修改成功",
+                          "description": "用户名或密码修改成功"
+                        },
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "title": "用户id"
+                            },
+                            "username": {
+                              "type": "string",
+                              "title": "用户名"
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "title": "用户注册时间"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "id",
+                            "username",
+                            "created_at"
+                          ],
+                          "title": "用户信息",
+                          "description": "修改后的用户信息",
+                          "required": [
+                            "id",
+                            "username",
+                            "created_at"
+                          ]
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg",
+                        "user"
+                      ],
+                      "required": [
+                        "msg",
+                        "user"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "修改成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "134797722",
+                    "code": "400",
+                    "name": "请求有误",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "用户更新错误(非法请求/密码至少6位)"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "请求参数不符合要求(非法/密码至少6位)",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686539",
+                    "referencedResponseId": 342686539
+                  },
+                  {
+                    "id": "187598037",
+                    "code": "403",
+                    "name": "权限不足",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "权限不足(未输入原密码/原密码错误)"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "权限不足,更新失败",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "167344412",
+                    "code": "409",
+                    "name": "冲突",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "该用户名已被占用"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "用户名已被占用",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "138005494",
+                    "code": "500",
+                    "name": "服务器内部错误",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "服务器内部错误"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "服务器内部错误",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "修改成功",
+                    "data": "{\n    \"msg\": \"修改成功\",\n    \"user\": {\n        \"created_at\": \"2026-12-10T10:11:00.324+08:00\",\n        \"id\": 63,\n        \"username\": \"测试账号\"\n    }\n}",
+                    "responseId": "156305001"
+                  },
+                  {
+                    "name": "非法请求",
+                    "data": "{\n    \"error\": \"非法请求\"\n}",
+                    "responseId": "134797722"
+                  },
+                  {
+                    "name": "密码至少6位",
+                    "data": "{\n    \"error\": \"密码至少6位\"\n}",
+                    "responseId": "134797722"
+                  },
+                  {
+                    "name": "未输入原密码",
+                    "data": "{\n    \"error\": \"请输入原密码\"\n}",
+                    "responseId": "187598037"
+                  },
+                  {
+                    "name": "原密码错误",
+                    "data": "{\n    \"error\": \"原密码错误\"\n}",
+                    "responseId": "187598037"
+                  },
+                  {
+                    "name": "该用户名已被占用",
+                    "data": "{\n    \"error\": \"该用户名已被占用\"\n}",
+                    "responseId": "167344412"
+                  },
+                  {
+                    "name": "服务器内部错误",
+                    "data": "{\n    \"error\": \"服务器错误,请稍后再试\"\n}",
+                    "responseId": "138005494"
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "type": "object",
+                    "properties": {
+                      "username": {
+                        "type": "string",
+                        "title": "新用户名",
+                        "description": "用户输入的新用户名,为空表示不修改用户名,不需要验证旧密码"
+                      },
+                      "old_password": {
+                        "type": "string",
+                        "title": "旧密码",
+                        "description": "用户的旧密码,想改密码必须有旧密码"
+                      },
+                      "password": {
+                        "type": "string",
+                        "title": "新密码",
+                        "description": "用户的新密码,为空表示不修改,想修改必须验证旧密码"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "username",
+                      "old_password",
+                      "password"
+                    ]
+                  },
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [
+                    {
+                      "mediaType": "application/json",
+                      "value": "{\n    \"username\": \"测试账号\",\n    \"old_password\": \"测试密码123456\",\n    \"password\": \"123456\"\n}"
+                    }
+                  ],
+                  "oasExtensions": ""
+                },
+                "description": "用户更新接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 40,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686539": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "用户登出",
+              "api": {
+                "id": "546743166",
+                "method": "get",
+                "path": "/api/users/logout",
+                "parameters": {
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "",
+                      "type": "string",
+                      "id": "EcDlWnX8kj",
+                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMzExNTAsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoxfQ.gC9XEluHcn4RKxiBRNYNP4Uwj6q7muZ999lXP_0VeNM",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "145288744",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "提示",
+                          "description": "登出成功"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg"
+                      ],
+                      "required": [
+                        "msg"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "登出成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "192284635",
+                    "code": "401",
+                    "name": "未认证",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "登出失效(登录失效,缺少JWT,错误的JWT)"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "登录失效或中间件拦截",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "198428978",
+                    "code": "500",
+                    "name": "服务器内部错误",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "服务器内部错误"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "服务器内部错误",
+                    "contentType": "json",
+                    "mediaType": ""
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "登出成功",
+                    "data": "{\n    \"msg\": \"登出成功\"\n}",
+                    "responseId": "145288744"
+                  },
+                  {
+                    "name": "登录失效,请重新登录",
+                    "data": "{\n    \"error\": \"登录失效,请重新登录\"\n}",
+                    "responseId": "192284635"
+                  },
+                  {
+                    "name": "缺少JWT",
+                    "data": "{\n    \"error\": \"Missing Authorization Header\"\n}",
+                    "responseId": "192284635"
+                  },
+                  {
+                    "name": "错误的JWT",
+                    "data": "{\n    \"error\": \"invalid token\"\n}",
+                    "responseId": "192284635"
+                  },
+                  {
+                    "name": "服务器内部错误",
+                    "data": "{\n    \"error\": \"服务器错误,请稍后再试\"\n}",
+                    "responseId": "198428978"
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [],
+                  "oasExtensions": ""
+                },
+                "description": "用户登出接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 20,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {},
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "创建Todo",
+              "api": {
+                "id": "538961989",
+                "method": "post",
+                "path": "/api/todos",
+                "parameters": {
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "",
+                      "type": "string",
+                      "id": "4urERm6pZJ",
+                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "108509050",
+                    "code": "201",
+                    "name": "已创建",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "提示",
+                          "description": "创建成功"
+                        },
+                        "todo": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "title": "id"
+                            },
+                            "title": {
+                              "type": "string",
+                              "title": "标题"
+                            },
+                            "content": {
+                              "type": "string",
+                              "title": "内容"
+                            },
+                            "completed": {
+                              "type": "boolean",
+                              "title": "完成情况"
+                            },
+                            "deadline": {
+                              "type": "string",
+                              "format": "date-time",
+                              "title": "截止时间"
+                            },
+                            "created_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "title": "创建时间"
+                            }
+                          },
+                          "x-apifox-orders": [
+                            "id",
+                            "title",
+                            "content",
+                            "completed",
+                            "deadline",
+                            "created_at"
+                          ],
+                          "title": "代办清单",
+                          "required": [
+                            "id",
+                            "title",
+                            "content",
+                            "completed",
+                            "deadline",
+                            "created_at"
+                          ]
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg",
+                        "todo"
+                      ],
+                      "required": [
+                        "msg",
+                        "todo"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "创建成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686540",
+                    "referencedResponseId": 342686540
+                  },
+                  {
+                    "id": "342686539",
+                    "referencedResponseId": 342686539
+                  },
+                  {
+                    "id": "342686538",
+                    "referencedResponseId": 342686538
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "创建成功",
+                    "data": "{\n    \"msg\": \"创建成功\",\n    \"todo\": {\n        \"id\": 58,\n        \"title\": \"test_title\",\n        \"content\": \"test_content\",\n        \"completed\": false,\n        \"deadline\": \"2026-12-13T15:32:20.926+08:00\",\n        \"created_at\": \"2026-12-10T15:19:12.634+08:00\"\n    }\n}",
+                    "responseId": "108509050"
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "title": "标题",
+                        "description": "必须存在标题"
+                      },
+                      "content": {
+                        "type": "string",
+                        "title": "内容",
+                        "description": "默认为空"
+                      },
+                      "completed": {
+                        "type": "boolean",
+                        "title": "完成情况",
+                        "description": "默认为false"
+                      },
+                      "deadline": {
+                        "type": "string",
+                        "title": "截止时间",
+                        "format": "date-time",
+                        "description": "默认为null"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "title",
+                      "content",
+                      "completed",
+                      "deadline"
+                    ],
+                    "required": [
+                      "title"
+                    ]
+                  },
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [
+                    {
+                      "mediaType": "application/json",
+                      "value": "{\n    \"title\": \"test_title\",\n    \"content\": \"test_content\",\n    \"completed\": false,\n    \"deadline\": \"2026-12-13T15:32:20.926+08:00\"\n}"
+                    }
+                  ],
+                  "oasExtensions": ""
+                },
+                "description": "创建Todo接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 10,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686538": true,
+                  "342686539": true,
+                  "342686540": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "获取Todos",
+              "api": {
+                "id": "539004437",
+                "method": "get",
+                "path": "/api/todos",
+                "parameters": {
+                  "query": [
+                    {
+                      "required": false,
+                      "description": "仅查找completed为false/true的todo,默认为全部",
+                      "type": "boolean",
+                      "id": "voTiCF3R0P",
+                      "enable": true,
+                      "name": "completed",
+                      "schema": {
+                        "type": "boolean"
+                      },
+                      "example": "false"
+                    },
+                    {
+                      "required": false,
+                      "description": "仅查找sort为created_at/deadline的todo",
+                      "type": "string",
+                      "id": "52DP5iYr4q",
+                      "enable": true,
+                      "name": "sort",
+                      "example": "created_at/deadline"
+                    },
+                    {
+                      "required": false,
+                      "description": "查询结果按照asc/desc排序,默认为desc",
+                      "type": "string",
+                      "id": "4BIQCife4z",
+                      "enable": true,
+                      "name": "order",
+                      "example": "asc/desc"
+                    },
+                    {
+                      "required": false,
+                      "description": "查询第page页",
+                      "type": "integer",
+                      "id": "Yp0BCW8vCJ",
+                      "enable": true,
+                      "name": "page",
+                      "schema": {
+                        "type": "integer"
+                      },
+                      "example": "1"
+                    },
+                    {
+                      "required": false,
+                      "description": "每页有size个todo",
+                      "type": "integer",
+                      "id": "d8LbSbAxDn",
+                      "enable": true,
+                      "name": "size",
+                      "schema": {
+                        "type": "integer"
+                      },
+                      "example": "5"
+                    }
+                  ],
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "JWT验证",
+                      "type": "string",
+                      "id": "SNKvgHpWLm",
+                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "156845413",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "todos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {},
+                            "x-apifox-orders": [
+                              "01M9FCNDHCBMJWHDNDNC4XWBDZ"
+                            ],
+                            "x-apifox-refs": {
+                              "01M9FCNDHCBMJWHDNDNC4XWBDZ": {
+                                "$ref": "#/definitions/335842217"
+                              }
+                            }
+                          }
+                        },
+                        "msg": {
+                          "type": "string",
+                          "title": "提示",
+                          "description": "获取成功"
+                        },
+                        "total": {
+                          "type": "integer",
+                          "title": "总计",
+                          "description": "todo数量"
+                        },
+                        "page": {
+                          "type": "integer",
+                          "title": "页数",
+                          "description": "第几页"
+                        },
+                        "size": {
+                          "type": "integer",
+                          "title": "大小",
+                          "description": "每页todo数"
+                        }
+                      },
+                      "required": [
+                        "todos",
+                        "msg",
+                        "total",
+                        "page",
+                        "size"
+                      ],
+                      "x-apifox-orders": [
+                        "msg",
+                        "todos",
+                        "total",
+                        "page",
+                        "size"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "获取成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686540",
+                    "referencedResponseId": 342686540
+                  },
+                  {
+                    "id": "342686539",
+                    "referencedResponseId": 342686539
+                  },
+                  {
+                    "id": "342686538",
+                    "referencedResponseId": 342686538
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "获取成功",
+                    "data": "{\n    \"msg\": \"获取成功\",\n    \"page\": 1,\n    \"size\": 0,\n    \"todos\": [\n        {\n            \"id\": 57,\n            \"title\": \"test_title\",\n            \"content\": \"test_content\",\n            \"completed\": false,\n            \"deadline\": \"2026-12-13T15:32:20.926+08:00\",\n            \"created_at\": \"2026-12-10T14:23:34.037+08:00\"\n        }\n    ],\n    \"total\": 1\n}",
+                    "responseId": "156845413"
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [],
+                  "oasExtensions": ""
+                },
+                "description": "获取Todos接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 20,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686538": true,
+                  "342686539": true,
+                  "342686540": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "获取todo",
+              "api": {
+                "id": "542323736",
+                "method": "get",
+                "path": "/api/todos/{id}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "id#0",
+                      "name": "id",
+                      "required": true,
+                      "description": "",
+                      "type": "integer",
+                      "enable": true,
+                      "example": "1",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "JWT验证",
+                      "type": "string",
+                      "id": "NH9kA1uyu6",
+                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "177021197",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "提示",
+                          "description": "获取成功"
+                        },
+                        "todo": {
+                          "type": "object",
+                          "properties": {},
+                          "x-apifox-orders": [
+                            "01M9FBZCP7E10HPW468D2G3HEG"
+                          ],
+                          "required": [],
+                          "x-apifox-refs": {
+                            "01M9FBZCP7E10HPW468D2G3HEG": {
+                              "$ref": "#/definitions/335842217"
+                            }
+                          }
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg",
+                        "todo"
+                      ],
+                      "required": [
+                        "msg",
+                        "todo"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "获取成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686539",
+                    "referencedResponseId": 342686539
+                  },
+                  {
+                    "id": "124168399",
+                    "code": "404",
+                    "name": "未找到",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "不存在或无权访问"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "不存在或无权访问",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686538",
+                    "referencedResponseId": 342686538
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "获取成功",
+                    "data": "{\n    \"msg\": \"获取成功\",\n    \"todo\": {\n        \"id\": 57,\n        \"title\": \"test_title\",\n        \"content\": \"test_content\",\n        \"completed\": false,\n        \"deadline\": \"2026-12-13T15:32:20.926+08:00\",\n        \"created_at\": \"2026-12-10T14:23:34.037+08:00\"\n    }\n}",
+                    "responseId": "177021197"
+                  },
+                  {
+                    "name": "未找到",
+                    "data": "{\n    \"error\": \"不存在或无权访问\"\n}",
+                    "responseId": "124168399"
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [],
+                  "oasExtensions": ""
+                },
+                "description": "获取todo接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 10,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686538": true,
+                  "342686539": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "更新todo",
+              "api": {
+                "id": "539019701",
+                "method": "patch",
+                "path": "/api/todos/{id}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "id#0",
+                      "name": "id",
+                      "required": true,
+                      "description": "Todo的id",
+                      "type": "integer",
+                      "enable": true,
+                      "schema": {
+                        "type": "integer"
+                      },
+                      "example": "1"
+                    }
+                  ],
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "",
+                      "type": "string",
+                      "id": "HizepSWnMc",
+                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "140064823",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "提示",
+                          "description": "更新成功"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg"
+                      ],
+                      "required": [
+                        "msg"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "更新成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686540",
+                    "referencedResponseId": 342686540
+                  },
+                  {
+                    "id": "342686539",
+                    "referencedResponseId": 342686539
+                  },
+                  {
+                    "id": "166060258",
+                    "code": "404",
+                    "name": "未找到",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "不存在或无权访问"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "不存在或无权访问",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686538",
+                    "referencedResponseId": 342686538
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "更新成功",
+                    "data": "{\n    \"msg\": \"更新成功\"\n}",
+                    "responseId": "140064823"
+                  },
+                  {
+                    "name": "未找到",
+                    "data": "{\n    \"error\": \"不存在或无权访问\"\n}",
+                    "responseId": "166060258"
+                  }
+                ],
+                "requestBody": {
+                  "type": "application/json",
+                  "parameters": [],
+                  "jsonSchema": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "title": "标题",
+                        "description": "必须存在"
+                      },
+                      "content": {
+                        "type": "string",
+                        "title": "内容",
+                        "description": "默认为空"
+                      },
+                      "completed": {
+                        "type": "boolean",
+                        "title": "完成情况",
+                        "description": "默认为false"
+                      },
+                      "deadline": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "截止时间",
+                        "description": "默认为null"
+                      }
+                    },
+                    "x-apifox-orders": [
+                      "title",
+                      "content",
+                      "completed",
+                      "deadline"
+                    ],
+                    "required": [
+                      "title"
+                    ]
+                  },
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [
+                    {
+                      "mediaType": "application/json",
+                      "value": "{\n    \"title\": \"update test\",\n    \"content\": \"update content\",\n    \"completed\": true,\n    \"deadline\": \"2026-12-13T15:32:20.926+08:00\"\n}"
+                    }
+                  ],
+                  "oasExtensions": ""
+                },
+                "description": "更新todo接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 30,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686538": true,
+                  "342686539": true,
+                  "342686540": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            },
+            {
+              "name": "删除todo",
+              "api": {
+                "id": "539677249",
+                "method": "delete",
+                "path": "/api/todos/{id}",
+                "parameters": {
+                  "path": [
+                    {
+                      "id": "id#0",
+                      "name": "id",
+                      "required": true,
+                      "description": "Todo的id",
+                      "type": "integer",
+                      "enable": true,
+                      "schema": {
+                        "type": "integer"
+                      },
+                      "example": "1"
+                    }
+                  ],
+                  "header": [
+                    {
+                      "required": true,
+                      "description": "JWT验证",
+                      "type": "string",
+                      "id": "I3xZX8IdsV",
+                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA",
+                      "enable": true,
+                      "name": "Authorization"
+                    }
+                  ]
+                },
+                "auth": {},
+                "securityScheme": {},
+                "commonParameters": {
+                  "query": [],
+                  "body": [],
+                  "cookie": [],
+                  "header": []
+                },
+                "responses": [
+                  {
+                    "id": "170455618",
+                    "code": 200,
+                    "name": "成功",
+                    "headers": [],
+                    "jsonSchema": {
+                      "type": "object",
+                      "properties": {
+                        "msg": {
+                          "type": "string",
+                          "title": "提示",
+                          "description": "删除成功"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "msg"
+                      ],
+                      "required": [
+                        "msg"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "删除成功",
+                    "contentType": "json",
+                    "mediaType": ""
+                  },
+                  {
+                    "id": "342686539",
+                    "referencedResponseId": 342686539
+                  },
+                  {
+                    "id": "110895707",
+                    "code": "404",
+                    "name": "不存在或无法访问",
+                    "headers": [],
+                    "jsonSchema": {
+                      "title": "",
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "title": "错误信息",
+                          "description": "不存在或无权访问"
+                        }
+                      },
+                      "x-apifox-orders": [
+                        "error"
+                      ],
+                      "required": [
+                        "error"
+                      ]
+                    },
+                    "itemSchema": {},
+                    "description": "不存在或无权访问",
+                    "contentType": "json",
+                    "mediaType": "",
+                    "oasExtensions": ""
+                  },
+                  {
+                    "id": "342686538",
+                    "referencedResponseId": 342686538
+                  }
+                ],
+                "responseExamples": [
+                  {
+                    "name": "删除成功",
+                    "data": "{\n    \"msg\": \"删除成功\"\n}",
+                    "responseId": "170455618"
+                  },
+                  {
+                    "name": "未找到",
+                    "data": "{\n    \"error\": \"不存在或无权访问\"\n}",
+                    "responseId": "110895707",
+                    "description": "",
+                    "oasKey": "",
+                    "oasExtensions": ""
+                  }
+                ],
+                "requestBody": {
+                  "type": "none",
+                  "parameters": [],
+                  "required": true,
+                  "mediaType": "",
+                  "examples": [],
+                  "oasExtensions": ""
+                },
+                "description": "删除todo接口",
+                "tags": [],
+                "status": "released",
+                "serverId": "",
+                "operationId": "",
+                "sourceUrl": "",
+                "ordering": 50,
+                "cases": [],
+                "mocks": [],
+                "customApiFields": "{}",
+                "advancedSettings": {
+                  "disabledSystemHeaders": {}
+                },
+                "mockScript": {},
+                "codeSamples": [],
+                "commonResponseStatus": {
+                  "342686538": true,
+                  "342686539": true
+                },
+                "responseChildren": [],
+                "visibility": "INHERITED",
+                "moduleId": 8876517,
+                "oasExtensions": "",
+                "type": "http",
+                "preProcessors": [],
+                "postProcessors": [],
+                "inheritPostProcessors": {},
+                "inheritPreProcessors": {}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "socketCollection": [],
+  "docCollection": [],
+  "webSocketCollection": [],
+  "socketIOCollection": [],
+  "mcpClientCollection": [],
+  "responseCollection": [
+    {
+      "_databaseId": 10400125,
+      "updatedAt": "2026-11-11T08:02:02.000Z",
+      "id": 10400125,
+      "name": "根目录",
+      "type": "root",
+      "children": [],
+      "moduleId": 8876517,
+      "parentId": 0,
+      "items": [
+        {
+          "id": 342686538,
+          "name": "内部错误",
+          "moduleId": 8876517,
+          "contentType": "json",
+          "jsonSchema": {
+            "title": "",
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string",
+                "title": "错误信息",
+                "description": "服务器内部错误"
+              }
+            },
+            "x-apifox-orders": [
+              "error"
+            ],
+            "required": [
+              "error"
+            ]
+          },
+          "itemSchema": {},
+          "defaultEnable": false,
+          "folderId": 0,
+          "databaseResponseExamples": [
+            {
+              "id": 32844396,
+              "createdAt": "2026-12-10T06:11:39.000Z",
+              "updatedAt": "2026-12-10T06:11:39.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "内部错误",
+              "responseId": 342686538,
+              "data": "{\n    \"error\": \"服务器错误,请稍后再试\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            }
+          ],
+          "code": "500",
+          "responseExamples": [
+            {
+              "id": 32844396,
+              "createdAt": "2026-12-10T06:11:39.000Z",
+              "updatedAt": "2026-12-10T06:11:39.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "内部错误",
+              "responseId": 342686538,
+              "data": "{\n    \"error\": \"服务器错误,请稍后再试\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            }
+          ]
+        },
+        {
+          "id": 342686539,
+          "name": "中间件拦截",
+          "moduleId": 8876517,
+          "contentType": "json",
+          "jsonSchema": {
+            "title": "",
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string",
+                "title": "错误信息",
+                "description": "中间件拦截(缺少JWT/错误的JWT)"
+              }
+            },
+            "x-apifox-orders": [
+              "error"
+            ],
+            "required": [
+              "error"
+            ]
+          },
+          "itemSchema": {},
+          "defaultEnable": false,
+          "folderId": 0,
+          "databaseResponseExamples": [
+            {
+              "id": 32844397,
+              "createdAt": "2026-12-10T06:15:39.000Z",
+              "updatedAt": "2026-12-10T06:15:39.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "确少JWT",
+              "responseId": 342686539,
+              "data": "{\n    \"error\": \"Missing Authorization Header\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            },
+            {
+              "id": 32844398,
+              "createdAt": "2026-12-10T06:15:39.000Z",
+              "updatedAt": "2026-12-10T06:15:39.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "错误的JWT",
+              "responseId": 342686539,
+              "data": "{\n    \"error\": \"invalid token\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            }
+          ],
+          "code": "401",
+          "responseExamples": [
+            {
+              "id": 32844397,
+              "createdAt": "2026-12-10T06:15:39.000Z",
+              "updatedAt": "2026-12-10T06:15:39.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "确少JWT",
+              "responseId": 342686539,
+              "data": "{\n    \"error\": \"Missing Authorization Header\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            },
+            {
+              "id": 32844398,
+              "createdAt": "2026-12-10T06:15:39.000Z",
+              "updatedAt": "2026-12-10T06:15:39.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "错误的JWT",
+              "responseId": 342686539,
+              "data": "{\n    \"error\": \"invalid token\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            }
+          ]
+        },
+        {
+          "id": 342686540,
+          "name": "非法请求",
+          "moduleId": 8876517,
+          "contentType": "json",
+          "jsonSchema": {
+            "title": "",
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string",
+                "title": "错误信息",
+                "description": "非法请求"
+              }
+            },
+            "x-apifox-orders": [
+              "error"
+            ],
+            "required": [
+              "error"
+            ]
+          },
+          "itemSchema": {},
+          "defaultEnable": false,
+          "folderId": 0,
+          "databaseResponseExamples": [
+            {
+              "id": 32844399,
+              "createdAt": "2026-12-10T06:17:44.000Z",
+              "updatedAt": "2026-12-10T06:17:44.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "非法请求",
+              "responseId": 342686540,
+              "data": "{\n    \"error\": \"非法请求\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            }
+          ],
+          "code": "400",
+          "responseExamples": [
+            {
+              "id": 32844399,
+              "createdAt": "2026-12-10T06:17:44.000Z",
+              "updatedAt": "2026-12-10T06:17:44.000Z",
+              "deletedAt": null,
+              "apiDetailId": 0,
+              "name": "非法请求",
+              "responseId": 342686540,
+              "data": "{\n    \"error\": \"非法请求\"\n}",
+              "description": "",
+              "oasKey": "",
+              "oasExtensions": "",
+              "ordering": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schemaCollection": [
+    {
+      "id": 21856104,
+      "name": "根目录",
+      "visibility": "SHARED",
+      "moduleId": 8876517,
+      "items": [
+        {
+          "name": "TodoResponse",
+          "displayName": "",
+          "id": "#/definitions/335842217",
+          "description": "",
+          "schema": {
+            "jsonSchema": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "title": "标题",
+                  "description": "不能为空"
+                },
+                "content": {
+                  "type": "string",
+                  "title": "内容",
+                  "description": "默认为空"
+                },
+                "completed": {
+                  "type": "boolean",
+                  "title": "完成情况",
+                  "description": "默认为false"
+                },
+                "deadline": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "截止时间",
+                  "description": "默认为nil"
+                },
+                "id": {
+                  "type": "integer",
+                  "title": "TodoID",
+                  "description": "ID 编号"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "title": "创建时间"
+                }
+              },
+              "x-apifox-orders": [
+                "id",
+                "title",
+                "content",
+                "completed",
+                "deadline",
+                "created_at"
+              ],
+              "required": [
+                "title",
+                "content",
+                "completed",
+                "deadline",
+                "id",
+                "created_at"
+              ]
+            }
+          },
+          "visibility": "INHERITED",
+          "moduleId": 8876517
+        }
+      ]
+    }
+  ],
+  "securitySchemeCollection": [],
+  "oasComponentCollection": [],
+  "requestCollection": [
+    {
+      "name": "根目录",
+      "children": [],
+      "ordering": [
+        "requestFolder.10308166"
+      ],
+      "items": []
+    }
+  ],
+  "environments": [
+    {
+      "name": "开发环境",
+      "requestProxyAgentSettings": {},
+      "variables": [],
+      "parameters": {
+        "cookie": [],
+        "query": [],
+        "header": [],
+        "body": []
+      },
+      "type": "normal",
+      "visibility": "protected",
+      "ordering": 0,
+      "tags": [
+        {
+          "name": "",
+          "color": "#9373EE"
+        }
+      ],
+      "advancedSettings": {},
+      "id": "50353432",
+      "baseUrl": "http://localhost:3000",
+      "baseUrls": {
+        "8876517": "http://localhost:3000"
+      },
+      "socketioBaseUrls": {},
+      "websocketBaseUrls": {}
+    }
+  ],
+  "commonScripts": [],
+  "globalVariables": [],
+  "commonParameters": null,
+  "customFunctions": [],
+  "projectTestCaseCategories": [
+    {
+      "id": 14637989,
+      "name": "正向",
+      "description": "有效的输入和正确的预期结果,代表典型的用法。"
+    },
+    {
+      "id": 14637990,
+      "name": "负向",
+      "description": "消极的、无效的输入,如缺少字段、错误的类型、不支持的方法等。"
+    },
+    {
+      "id": 14637991,
+      "name": "边界值",
+      "description": "极端或边缘条件,如最大字符串长度、空值、零、null等"
+    },
+    {
+      "id": 14637992,
+      "name": "安全性",
+      "description": "可能暴露API安全性风险的测试用例。"
+    },
+    {
+      "id": 14637993,
+      "name": "其他",
+      "description": "其他未归属的测试用例。"
+    }
+  ],
+  "projectTestCaseTags": [
+    {
+      "id": 74369608,
+      "name": "仅传必要字段",
+      "description": "仅发送具有有效值的必填字段,省略所有可选字段,以测试最小有效请求。"
+    },
+    {
+      "id": 74369609,
+      "name": "语义合法",
+      "description": "使用语法正确且在业务逻辑或域上下文中也有意义的值。"
+    },
+    {
+      "id": 74369610,
+      "name": "覆盖枚举组合",
+      "description": "对所有枚举型参数,应用正交设计系统地构建参数及其枚举值的测试用例组合,专用于测试枚举覆盖率"
+    },
+    {
+      "id": 74369611,
+      "name": "其他正向",
+      "description": "提供符合API规范的真实有效的输入,产生正确和预期的结果。"
+    },
+    {
+      "id": 74369612,
+      "name": "缺失必填字段",
+      "description": "在请求主体或参数中省略一个或多个必需字段。"
+    },
+    {
+      "id": 74369613,
+      "name": "无效值",
+      "description": "提供的值类型和格式正确,但在逻辑上对该字段无效。"
+    },
+    {
+      "id": 74369614,
+      "name": "类型错误",
+      "description": "使用数据类型不正确的值,例如发送字符串而不是整数。"
+    },
+    {
+      "id": 74369615,
+      "name": "格式错误",
+      "description": "以不正确的格式提供值,例如,错误的日期模式,格式错误的电子邮件地址。"
+    },
+    {
+      "id": 74369616,
+      "name": "语义非法",
+      "description": "使用语法正确且格式正确的值,这些值在逻辑上不可能或违反域规则。"
+    },
+    {
+      "id": 74369617,
+      "name": "其他负向",
+      "description": "提供无效或意外的输入,应触发错误处理或拒绝API。"
+    },
+    {
+      "id": 74369618,
+      "name": "Null",
+      "description": "必须是 JSON 字面量 `null`(不是空的,也不是 \"null\")。"
+    },
+    {
+      "id": 74369619,
+      "name": "零值",
+      "description": "必须是数字字面值0。"
+    },
+    {
+      "id": 74369620,
+      "name": "空值",
+      "description": "必须是\"\"。"
+    },
+    {
+      "id": 74369621,
+      "name": "极大值",
+      "description": "Max/min值 - 为数字或日期字段提供精确的最小值和最大值。"
+    },
+    {
+      "id": 74369622,
+      "name": "极小值",
+      "description": "Max/min值 - 为数字或日期字段提供精确的最小值和最大值。"
+    },
+    {
+      "id": 74369623,
+      "name": "超出最大边界值",
+      "description": "过长/过短字符串 - 提供超出允许的最小或最大边界的值。"
+    },
+    {
+      "id": 74369624,
+      "name": "超出最小边界值",
+      "description": "过长/过短字符串 - 提供超出允许的最小或最大边界的值。"
+    },
+    {
+      "id": 74369625,
+      "name": "字符串过长",
+      "description": "超出范围的值 - 提供大于允许的最大长度或小于要求的最小长度的字符串。"
+    },
+    {
+      "id": 74369626,
+      "name": "字符串过短",
+      "description": "超出范围的值 - 提供大于允许的最大长度或小于要求的最小长度的字符串。"
+    },
+    {
+      "id": 74369627,
+      "name": "对象级别授权缺失",
+      "description": "对象级别授权缺失 - 用户在没有适当授权的情况下访问或操作数据对象。"
+    },
+    {
+      "id": 74369628,
+      "name": "访问控制",
+      "description": "基于角色、权限或属性来限制用户能访问哪些资源、能执行哪些操作"
+    },
+    {
+      "id": 74369629,
+      "name": "认证失败",
+      "description": "认证失败 - 认证薄弱、配置错误或被绕过,导致未授权访问。"
+    },
+    {
+      "id": 74369630,
+      "name": "SQL注入",
+      "description": "在输入字段中插入恶意SQL代码,测试是否存在SQL注入漏洞。"
+    },
+    {
+      "id": 74369631,
+      "name": "XSS注入",
+      "description": "注入JavaScript或HTML标签来测试跨站点脚本漏洞。"
+    },
+    {
+      "id": 74369632,
+      "name": "模糊输入",
+      "description": "发送大型或随机生成的有效载荷,以测试输入的有效性和稳定性。"
+    },
+    {
+      "id": 74369633,
+      "name": "命令行注入",
+      "description": "将shell命令插入输入以测试命令执行漏洞。"
+    },
+    {
+      "id": 74369634,
+      "name": "JSON注入",
+      "description": "插入恶意或意外的JSON结构来测试解析和验证。"
+    },
+    {
+      "id": 74369635,
+      "name": "NoSQL注入",
+      "description": "提供NoSQL特定的恶意查询或操作符来测试注入漏洞。"
+    },
+    {
+      "id": 74369636,
+      "name": "其他",
+      "description": "其他未归属的测试用例。"
+    }
+  ],
+  "projectAssociations": [],
+  "moduleSettings": [
+    {
+      "id": "8876517",
+      "name": "默认模块",
+      "description": "",
+      "moduleVariables": [],
+      "openApiInfo": {}
+    }
+  ]
+}

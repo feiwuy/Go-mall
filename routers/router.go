@@ -27,7 +27,7 @@ func SetUpRouter() *gin.Engine {
 	{
 		user.GET("", controllers.GetProfile)
 		user.PATCH("", controllers.UpdateProfile)
-		user.GET("logout", controllers.Logout)
+		user.POST("logout", controllers.Logout)
 	}
 
 	todo := r.Group("/api/todos")
