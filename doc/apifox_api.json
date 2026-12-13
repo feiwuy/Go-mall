@@ -933,7 +933,7 @@
               "name": "用户登出",
               "api": {
                 "id": "546743166",
-                "method": "get",
+                "method": "post",
                 "path": "/api/users/logout",
                 "parameters": {
                   "header": [

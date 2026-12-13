@@ -92,7 +92,7 @@ go test main_test.go -v
 | POST | `/api/users/login` | 否 | 登录，返回 token |
 | GET | `/api/users` | 是 | 获取个人信息 |
 | PATCH | `/api/users` | 是 | 修改用户名 / 密码 |
-| GET | `/api/users/logout` | 是 | 退出登录 |
+| POST | `/api/users/logout` | 是 | 退出登录 |
 | POST | `/api/todos` | 是 | 新建待办 |
 | GET | `/api/todos` | 是 | 待办列表（支持筛选/排序/分页） |
 | GET | `/api/todos/{id}` | 是 | 单个待办 |

@@ -1,0 +1,1099 @@
+openapi: 3.0.1
+info:
+  title: 默认模块
+  description: ''
+  version: 1.0.0
+tags: []
+paths:
+  /api/users:
+    post:
+      summary: 用户注册
+      deprecated: false
+      description: 用户注册接口
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  title: 用户名
+                  description: 用户注册输入的用户名,不能为空/重复
+                password:
+                  type: string
+                  title: 密码
+                  description: 用户注册输入的密码,至少6位
+              required:
+                - username
+                - password
+            example:
+              username: 测试账号
+              password: 测试密码123456
+        required: true
+      responses:
+        '201':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 提示信息
+                    description: 用户注册成功
+                required:
+                  - msg
+              example:
+                msg: 注册成功!
+          headers: {}
+        '400':
+          $ref: '#/components/responses/非法请求'
+          description: 非法请求
+        '409':
+          description: 用户名已被占用
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 使用的用户名已被注册
+                required:
+                  - error
+              example:
+                error: 该用户名已被占用
+          headers: {}
+        '500':
+          $ref: '#/components/responses/内部错误'
+          description: 服务器内部错误
+      security: []
+    get:
+      summary: 获取用户信息
+      deprecated: false
+      description: 获取用户信息接口
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          description: 用户JWT
+          required: true
+          example: >-
+            Bearer
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 查询成功
+                    description: 返回查询结果
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        title: 用户id
+                      username:
+                        type: string
+                        title: 用户名
+                      created_at:
+                        type: string
+                        format: date-time
+                        title: 用户注册时间
+                    required:
+                      - id
+                      - username
+                      - created_at
+                    title: 用户信息
+                required:
+                  - msg
+                  - user
+              example:
+                msg: 查询成功
+                user:
+                  created_at: '2026-12-10T10:11:00.324+08:00'
+                  id: 63
+                  username: 测试账号
+          headers: {}
+        '401':
+          $ref: '#/components/responses/中间件拦截'
+          description: 中间件拦截
+      security: []
+    patch:
+      summary: 更新用户
+      deprecated: false
+      description: 用户更新接口
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          description: 用户JWT
+          required: true
+          example: >-
+            Bearer
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  title: 新用户名
+                  description: 用户输入的新用户名,为空表示不修改用户名,不需要验证旧密码
+                old_password:
+                  type: string
+                  title: 旧密码
+                  description: 用户的旧密码,想改密码必须有旧密码
+                password:
+                  type: string
+                  title: 新密码
+                  description: 用户的新密码,为空表示不修改,想修改必须验证旧密码
+            example:
+              username: 测试账号
+              old_password: 测试密码123456
+              password: '123456'
+        required: true
+      responses:
+        '200':
+          description: 修改成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 修改成功
+                    description: 用户名或密码修改成功
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        title: 用户id
+                      username:
+                        type: string
+                        title: 用户名
+                      created_at:
+                        type: string
+                        format: date-time
+                        title: 用户注册时间
+                    title: 用户信息
+                    description: 修改后的用户信息
+                    required:
+                      - id
+                      - username
+                      - created_at
+                required:
+                  - msg
+                  - user
+              example:
+                msg: 修改成功
+                user:
+                  created_at: '2026-12-10T10:11:00.324+08:00'
+                  id: 63
+                  username: 测试账号
+          headers: {}
+        '400':
+          description: 请求参数不符合要求(非法/密码至少6位)
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 用户更新错误(非法请求/密码至少6位)
+                required:
+                  - error
+              examples:
+                '2':
+                  summary: 非法请求
+                  value:
+                    error: 非法请求
+                '3':
+                  summary: 密码至少6位
+                  value:
+                    error: 密码至少6位
+          headers: {}
+        '401':
+          $ref: '#/components/responses/中间件拦截'
+          description: 中间件拦截
+        '403':
+          description: 权限不足,更新失败
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 权限不足(未输入原密码/原密码错误)
+                required:
+                  - error
+              examples:
+                '4':
+                  summary: 未输入原密码
+                  value:
+                    error: 请输入原密码
+                '5':
+                  summary: 原密码错误
+                  value:
+                    error: 原密码错误
+          headers: {}
+        '409':
+          description: 用户名已被占用
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 该用户名已被占用
+                required:
+                  - error
+              example:
+                error: 该用户名已被占用
+          headers: {}
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 服务器内部错误
+                required:
+                  - error
+              example:
+                error: 服务器错误,请稍后再试
+          headers: {}
+      security: []
+  /api/users/login:
+    post:
+      summary: 用户登录
+      deprecated: false
+      description: 用户登录接口
+      tags: []
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  title: 用户名
+                  description: 用户输入的用户名
+                password:
+                  type: string
+                  title: 密码
+                  description: 用户输入的密码
+              required:
+                - username
+                - password
+            example:
+              username: 测试账号
+              password: '123456'
+        required: true
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    title: 返回的jwt
+                    description: 登录成功后返回的jwt
+                required:
+                  - token
+              example:
+                token: >-
+                  Bearer
+                  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso
+          headers: {}
+        '400':
+          description: 请求参数非法
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 失败原因(非法请求)
+                required:
+                  - error
+              example:
+                error: 非法请求
+          headers: {}
+        '401':
+          description: 用户名或密码错误
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 未认证
+                    description: 用户名或密码错误
+                required:
+                  - error
+              example:
+                error: 用户名或密码错误
+          headers: {}
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 服务器错误
+                    description: 服务器内部错误
+                required:
+                  - error
+              example:
+                error: 服务器错误,请稍后再试
+          headers: {}
+      security: []
+  /api/users/logout:
+    post:
+      summary: 用户登出
+      deprecated: false
+      description: 用户登出接口
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          description: ''
+          required: true
+          example: >-
+            Bearer
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMzExNTAsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoxfQ.gC9XEluHcn4RKxiBRNYNP4Uwj6q7muZ999lXP_0VeNM
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 登出成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 提示
+                    description: 登出成功
+                required:
+                  - msg
+              example:
+                msg: 登出成功
+          headers: {}
+        '401':
+          description: 登录失效或中间件拦截
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 登出失效(登录失效,缺少JWT,错误的JWT)
+                required:
+                  - error
+              examples:
+                '2':
+                  summary: 登录失效,请重新登录
+                  value:
+                    error: 登录失效,请重新登录
+                '3':
+                  summary: 缺少JWT
+                  value:
+                    error: Missing Authorization Header
+                '4':
+                  summary: 错误的JWT
+                  value:
+                    error: invalid token
+          headers: {}
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 服务器内部错误
+                required:
+                  - error
+              example:
+                error: 服务器错误,请稍后再试
+          headers: {}
+      security: []
+  /api/todos:
+    post:
+      summary: 创建Todo
+      deprecated: false
+      description: 创建Todo接口
+      tags: []
+      parameters:
+        - name: Authorization
+          in: header
+          description: ''
+          required: true
+          example: >-
+            Bearer
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  title: 标题
+                  description: 必须存在标题
+                content:
+                  type: string
+                  title: 内容
+                  description: 默认为空
+                completed:
+                  type: boolean
+                  title: 完成情况
+                  description: 默认为false
+                deadline:
+                  type: string
+                  title: 截止时间
+                  format: date-time
+                  description: 默认为null
+              required:
+                - title
+            example:
+              title: test_title
+              content: test_content
+              completed: false
+              deadline: '2026-12-13T15:32:20.926+08:00'
+        required: true
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 提示
+                    description: 创建成功
+                  todo:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        title: id
+                      title:
+                        type: string
+                        title: 标题
+                      content:
+                        type: string
+                        title: 内容
+                      completed:
+                        type: boolean
+                        title: 完成情况
+                      deadline:
+                        type: string
+                        format: date-time
+                        title: 截止时间
+                      created_at:
+                        type: string
+                        format: date-time
+                        title: 创建时间
+                    title: 代办清单
+                    required:
+                      - id
+                      - title
+                      - content
+                      - completed
+                      - deadline
+                      - created_at
+                required:
+                  - msg
+                  - todo
+              example:
+                msg: 创建成功
+                todo:
+                  id: 58
+                  title: test_title
+                  content: test_content
+                  completed: false
+                  deadline: '2026-12-13T15:32:20.926+08:00'
+                  created_at: '2026-12-10T15:19:12.634+08:00'
+          headers: {}
+        '400':
+          $ref: '#/components/responses/非法请求'
+          description: 非法请求
+        '401':
+          $ref: '#/components/responses/中间件拦截'
+          description: 中间件拦截
+        '500':
+          $ref: '#/components/responses/内部错误'
+          description: 服务器内部错误
+      security: []
+    get:
+      summary: 获取Todos
+      deprecated: false
+      description: 获取Todos接口
+      tags: []
+      parameters:
+        - name: completed
+          in: query
+          description: 仅查找completed为false/true的todo,默认为全部
+          required: false
+          example: 'false'
+          schema:
+            type: boolean
+        - name: sort
+          in: query
+          description: 仅查找sort为created_at/deadline的todo
+          required: false
+          example: created_at/deadline
+          schema:
+            type: string
+        - name: order
+          in: query
+          description: 查询结果按照asc/desc排序,默认为desc
+          required: false
+          example: asc/desc
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: 查询第page页
+          required: false
+          example: 1
+          schema:
+            type: integer
+        - name: size
+          in: query
+          description: 每页有size个todo
+          required: false
+          example: 5
+          schema:
+            type: integer
+        - name: Authorization
+          in: header
+          description: JWT验证
+          required: true
+          example: >-
+            Bearer
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 提示
+                    description: 获取成功
+                  todos:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          title: TodoID
+                          description: ID 编号
+                        title:
+                          type: string
+                          title: 标题
+                          description: 不能为空
+                        content:
+                          type: string
+                          title: 内容
+                          description: 默认为空
+                        completed:
+                          type: boolean
+                          title: 完成情况
+                          description: 默认为false
+                        deadline:
+                          type: string
+                          format: date-time
+                          title: 截止时间
+                          description: 默认为nil
+                        created_at:
+                          type: string
+                          format: date-time
+                          title: 创建时间
+                      required:
+                        - id
+                        - title
+                        - content
+                        - completed
+                        - deadline
+                        - created_at
+                  total:
+                    type: integer
+                    title: 总计
+                    description: todo数量
+                  page:
+                    type: integer
+                    title: 页数
+                    description: 第几页
+                  size:
+                    type: integer
+                    title: 大小
+                    description: 每页todo数
+                required:
+                  - todos
+                  - msg
+                  - total
+                  - page
+                  - size
+              example:
+                msg: 获取成功
+                page: 1
+                size: 0
+                todos:
+                  - id: 57
+                    title: test_title
+                    content: test_content
+                    completed: false
+                    deadline: '2026-12-13T15:32:20.926+08:00'
+                    created_at: '2026-12-10T14:23:34.037+08:00'
+                total: 1
+          headers: {}
+        '400':
+          $ref: '#/components/responses/非法请求'
+          description: 非法请求
+        '401':
+          $ref: '#/components/responses/中间件拦截'
+          description: 中间件拦截
+        '500':
+          $ref: '#/components/responses/内部错误'
+          description: 服务器内部错误
+      security: []
+  /api/todos/{id}:
+    get:
+      summary: 获取todo
+      deprecated: false
+      description: 获取todo接口
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          description: ''
+          required: true
+          example: 1
+          schema:
+            type: integer
+        - name: Authorization
+          in: header
+          description: JWT验证
+          required: true
+          example: >-
+            Bearer
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 提示
+                    description: 获取成功
+                  todo:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        title: TodoID
+                        description: ID 编号
+                      title:
+                        type: string
+                        title: 标题
+                        description: 不能为空
+                      content:
+                        type: string
+                        title: 内容
+                        description: 默认为空
+                      completed:
+                        type: boolean
+                        title: 完成情况
+                        description: 默认为false
+                      deadline:
+                        type: string
+                        format: date-time
+                        title: 截止时间
+                        description: 默认为nil
+                      created_at:
+                        type: string
+                        format: date-time
+                        title: 创建时间
+                    required:
+                      - id
+                      - title
+                      - content
+                      - completed
+                      - deadline
+                      - created_at
+                required:
+                  - msg
+                  - todo
+              example:
+                msg: 获取成功
+                todo:
+                  id: 57
+                  title: test_title
+                  content: test_content
+                  completed: false
+                  deadline: '2026-12-13T15:32:20.926+08:00'
+                  created_at: '2026-12-10T14:23:34.037+08:00'
+          headers: {}
+        '401':
+          $ref: '#/components/responses/中间件拦截'
+          description: 中间件拦截
+        '404':
+          description: 不存在或无权访问
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 不存在或无权访问
+                required:
+                  - error
+              example:
+                error: 不存在或无权访问
+          headers: {}
+        '500':
+          $ref: '#/components/responses/内部错误'
+          description: 服务器内部错误
+      security: []
+    patch:
+      summary: 更新todo
+      deprecated: false
+      description: 更新todo接口
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          description: Todo的id
+          required: true
+          example: 1
+          schema:
+            type: integer
+        - name: Authorization
+          in: header
+          description: ''
+          required: true
+          example: >-
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  title: 标题
+                  description: 必须存在
+                content:
+                  type: string
+                  title: 内容
+                  description: 默认为空
+                completed:
+                  type: boolean
+                  title: 完成情况
+                  description: 默认为false
+                deadline:
+                  type: string
+                  format: date-time
+                  title: 截止时间
+                  description: 默认为null
+              required:
+                - title
+            example:
+              title: update test
+              content: update content
+              completed: true
+              deadline: '2026-12-13T15:32:20.926+08:00'
+        required: true
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 提示
+                    description: 更新成功
+                required:
+                  - msg
+              example:
+                msg: 更新成功
+          headers: {}
+        '400':
+          $ref: '#/components/responses/非法请求'
+          description: 非法请求
+        '401':
+          $ref: '#/components/responses/中间件拦截'
+          description: 中间件拦截
+        '404':
+          description: 不存在或无权访问
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 不存在或无权访问
+                required:
+                  - error
+              example:
+                error: 不存在或无权访问
+          headers: {}
+        '500':
+          $ref: '#/components/responses/内部错误'
+          description: 服务器内部错误
+      security: []
+    delete:
+      summary: 删除todo
+      deprecated: false
+      description: 删除todo接口
+      tags: []
+      parameters:
+        - name: id
+          in: path
+          description: Todo的id
+          required: true
+          example: 1
+          schema:
+            type: integer
+        - name: Authorization
+          in: header
+          description: JWT验证
+          required: true
+          example: >-
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg:
+                    type: string
+                    title: 提示
+                    description: 删除成功
+                required:
+                  - msg
+              example:
+                msg: 删除成功
+          headers: {}
+        '401':
+          $ref: '#/components/responses/中间件拦截'
+          description: 中间件拦截
+        '404':
+          description: 不存在或无权访问
+          content:
+            application/json:
+              schema:
+                title: ''
+                type: object
+                properties:
+                  error:
+                    type: string
+                    title: 错误信息
+                    description: 不存在或无权访问
+                required:
+                  - error
+              example:
+                error: 不存在或无权访问
+          headers: {}
+        '500':
+          $ref: '#/components/responses/内部错误'
+          description: 服务器内部错误
+      security: []
+components:
+  schemas:
+    TodoResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          title: TodoID
+          description: ID 编号
+        title:
+          type: string
+          title: 标题
+          description: 不能为空
+        content:
+          type: string
+          title: 内容
+          description: 默认为空
+        completed:
+          type: boolean
+          title: 完成情况
+          description: 默认为false
+        deadline:
+          type: string
+          format: date-time
+          title: 截止时间
+          description: 默认为nil
+        created_at:
+          type: string
+          format: date-time
+          title: 创建时间
+      required:
+        - title
+        - content
+        - completed
+        - deadline
+        - id
+        - created_at
+  responses:
+    内部错误:
+      description: 服务器内部错误
+      content:
+        application/json:
+          schema:
+            title: ''
+            type: object
+            properties:
+              error:
+                type: string
+                title: 错误信息
+                description: 服务器内部错误
+            required:
+              - error
+          examples:
+            内部错误:
+              summary: 内部错误
+              value:
+                error: 服务器错误,请稍后再试
+    中间件拦截:
+      description: 中间件拦截
+      content:
+        application/json:
+          schema:
+            title: ''
+            type: object
+            properties:
+              error:
+                type: string
+                title: 错误信息
+                description: 中间件拦截(缺少JWT/错误的JWT)
+            required:
+              - error
+          examples:
+            确少JWT:
+              summary: 确少JWT
+              value:
+                error: Missing Authorization Header
+            错误的JWT:
+              summary: 错误的JWT
+              value:
+                error: invalid token
+    非法请求:
+      description: 非法请求
+      content:
+        application/json:
+          schema:
+            title: ''
+            type: object
+            properties:
+              error:
+                type: string
+                title: 错误信息
+                description: 非法请求
+            required:
+              - error
+          examples:
+            非法请求:
+              summary: 非法请求
+              value:
+                error: 非法请求
+  securitySchemes: {}
+servers:
+  - url: http://localhost:3000
+    description: 开发环境
+security: []
