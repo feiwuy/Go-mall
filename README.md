@@ -148,6 +148,9 @@ Authorization: Bearer <token>
 
 ## 6. 已知问题
 1.在之前的Git提交中将保存密码的config.yml错误上传
+
 2.退出登录后token-version刷新导致旧token失效,全设备下线,需要重新登录
+
 3.部分返回体的状态码不匹配
+
 4.修改密码后需重新登录
