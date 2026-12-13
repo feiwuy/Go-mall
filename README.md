@@ -104,7 +104,8 @@ go test main_test.go -v
 ```http
 Authorization: Bearer <token>
 ```
->详细可查询
+>详细可查询[ApiFox文档](https://s.apifox.cn/629110e5-3e1f-4c60-9428-463035977cea)
+>[本地文档](./doc/apifox_api.json)
 
 ### 列表查询参数
 
@@ -147,10 +148,7 @@ Authorization: Bearer <token>
 ---
 
 ## 6. 已知问题
-1.在之前的Git提交中将保存密码的config.yml错误上传
-
-2.退出登录后token-version刷新导致旧token失效,全设备下线,需要重新登录
-
-3.部分返回体的状态码不匹配
-
-4.修改密码后需重新登录
+1.在之前的Git提交中将保存密码的config.yml错误上传  
+2.退出登录后token-version刷新导致旧token失效,全设备下线,需要重新登录  
+3.部分返回体的状态码不匹配  
+4.修改密码后需重新登录  
