@@ -820,7 +820,7 @@
           // 1) 不用 request()，它在 401 时会回调 logout()，造成递归；
           // 2) 不带 session.signal，showSession('') 已经把它 abort 了。
           const response = await fetch('/api/users/logout', {
-            method: 'GET',
+            method: 'POST',
             headers: { Authorization: stale.startsWith('Bearer ') ? stale : 'Bearer ' + stale },
           });
           // 401 说明凭证本来就已经失效，无需再提示。
