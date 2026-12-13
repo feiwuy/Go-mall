@@ -83,9 +83,7 @@ paths:
           in: header
           description: 用户JWT
           required: true
-          example: >-
-            Bearer
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso
+          example: '{{token}}'
           schema:
             type: string
       responses:
@@ -142,9 +140,7 @@ paths:
           in: header
           description: 用户JWT
           required: true
-          example: >-
-            Bearer
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso
+          example: '{{token}}'
           schema:
             type: string
       requestBody:
@@ -407,9 +403,7 @@ paths:
           in: header
           description: ''
           required: true
-          example: >-
-            Bearer
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMzExNTAsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoxfQ.gC9XEluHcn4RKxiBRNYNP4Uwj6q7muZ999lXP_0VeNM
+          example: '{{token}}'
           schema:
             type: string
       responses:
@@ -486,9 +480,7 @@ paths:
           in: header
           description: ''
           required: true
-          example: >-
-            Bearer
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w
+          example: '{{token}}'
           schema:
             type: string
       requestBody:
@@ -605,14 +597,14 @@ paths:
           in: query
           description: 仅查找sort为created_at/deadline的todo
           required: false
-          example: created_at/deadline
+          example: created_at
           schema:
             type: string
         - name: order
           in: query
           description: 查询结果按照asc/desc排序,默认为desc
           required: false
-          example: asc/desc
+          example: asc
           schema:
             type: string
         - name: page
@@ -633,9 +625,7 @@ paths:
           in: header
           description: JWT验证
           required: true
-          example: >-
-            Bearer
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w
+          example: '{{token}}'
           schema:
             type: string
       responses:
@@ -739,16 +729,14 @@ paths:
           in: path
           description: ''
           required: true
-          example: 1
+          example: '1'
           schema:
-            type: integer
+            type: string
         - name: Authorization
           in: header
           description: JWT验证
           required: true
-          example: >-
-            Bearer
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w
+          example: '{{token}}'
           schema:
             type: string
       responses:
@@ -852,8 +840,7 @@ paths:
           in: header
           description: ''
           required: true
-          example: >-
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA
+          example: '{{token}}'
           schema:
             type: string
       requestBody:
@@ -948,8 +935,7 @@ paths:
           in: header
           description: JWT验证
           required: true
-          example: >-
-            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA
+          example: '{{token}}'
           schema:
             type: string
       responses:

@@ -472,7 +472,69 @@
                 "operationId": "",
                 "sourceUrl": "",
                 "ordering": 10,
-                "cases": [],
+                "cases": [
+                  {
+                    "id": 441344608,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功",
+                    "responseId": "131290467",
+                    "parameters": {
+                      "query": [],
+                      "path": [],
+                      "cookie": [],
+                      "header": []
+                    },
+                    "commonParameters": {
+                      "query": [],
+                      "body": [],
+                      "header": [],
+                      "cookie": []
+                    },
+                    "requestBody": {
+                      "parameters": [],
+                      "data": "{\n    \"username\": \"测试账号\",\n    \"password\": \"123456\"\n}",
+                      "generateMode": "normal"
+                    },
+                    "auth": {},
+                    "securityScheme": {},
+                    "advancedSettings": {
+                      "disabledSystemHeaders": {},
+                      "isDefaultUrlEncoding": 2,
+                      "disableUrlEncoding": false
+                    },
+                    "requestResult": "{\"id\":\"temp.ef2c9f6a-8066-45a0-b402-2113e6b7c047\",\"cursor\":{\"position\":0,\"iteration\":0,\"length\":1,\"cycles\":1,\"empty\":false,\"eof\":false,\"bof\":true,\"cr\":false,\"ref\":\"ef2c9f6a-8066-45a0-b402-2113e6b7c047\",\"requestIndex\":0,\"httpRequestId\":\"e061e735-fc03-4b74-806c-0d2463d59839\"},\"type\":\"http\",\"response\":{\"id\":\"5e162d7f-6011-4bbe-830c-5a80c05a9d2b\",\"status\":\"OK\",\"code\":200,\"header\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 10:56:38 GMT\"},{\"key\":\"Content-Length\",\"value\":\"186\"}],\"trailer\":[],\"stream\":{\"type\":\"Buffer\",\"data\":[123,34,116,111,107,101,110,34,58,34,66,101,97,114,101,114,32,101,121,74,104,98,71,99,105,79,105,74,73,85,122,73,49,78,105,73,115,73,110,82,53,99,67,73,54,73,107,112,88,86,67,74,57,46,101,121,74,108,101,72,65,105,79,106,69,51,79,84,99,48,77,84,103,49,79,84,103,115,73,110,86,122,90,88,74,74,82,67,73,54,78,106,77,115,73,110,86,122,90,88,74,117,89,87,49,108,73,106,111,105,53,114,87,76,54,75,45,86,54,76,83,109,53,89,45,51,73,105,119,105,100,109,86,121,73,106,111,121,102,81,46,50,105,116,112,76,55,68,45,77,88,52,70,73,53,118,82,108,76,71,90,112,50,49,117,97,108,87,108,71,53,109,82,95,79,50,56,66,112,57,104,89,89,65,34,125]},\"cookie\":[],\"responseTime\":58,\"responseSize\":186,\"downloadedBytes\":186,\"type\":\"http\",\"tempFilePath\":\"\",\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}},\"request\":{\"url\":{\"protocol\":\"http\",\"port\":\"3000\",\"path\":[\"api\",\"users\",\"login\"],\"host\":[\"localhost\"],\"query\":[],\"variable\":[]},\"header\":[{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Content-Type\",\"value\":\"application/json\"},{\"key\":\"Accept\",\"value\":\"*/*\",\"system\":true},{\"key\":\"Host\",\"value\":\"localhost:3000\",\"system\":true},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\",\"system\":true},{\"key\":\"Connection\",\"value\":\"keep-alive\",\"system\":true},{\"key\":\"Content-Length\",\"value\":60,\"system\":true}],\"method\":\"POST\",\"baseUrl\":\"http://localhost:3000\",\"body\":{\"mode\":\"raw\",\"raw\":\"{\\n    \\\"username\\\": \\\"测试账号\\\",\\n    \\\"password\\\": \\\"123456\\\"\\n}\",\"type\":\"application/json\"},\"type\":\"http\"},\"history\":{\"execution\":{\"verbose\":true,\"sessions\":{\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\":{\"addresses\":{\"local\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":36340},\"remote\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":3000}}}},\"data\":[{\"request\":{\"method\":\"POST\",\"href\":\"http://localhost:3000/api/users/login\",\"headers\":[{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Content-Type\",\"value\":\"application/json\"},{\"key\":\"Accept\",\"value\":\"*/*\"},{\"key\":\"Host\",\"value\":\"localhost:3000\"},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\"},{\"key\":\"Connection\",\"value\":\"keep-alive\"},{\"key\":\"Content-Length\",\"value\":\"60\"}],\"httpVersion\":\"1.1\"},\"response\":{\"statusCode\":200,\"headers\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 10:56:38 GMT\"},{\"key\":\"Content-Length\",\"value\":\"186\"}],\"httpVersion\":\"1.1\",\"downloadedBytes\":186},\"timings\":{\"start\":1797159398216,\"requestStart\":1797159398217,\"offset\":{\"request\":0.9607569999061525,\"socket\":1.7927200000267476,\"response\":56.54421700001694,\"end\":57.967462999979034,\"lookup\":1.7927200000267476,\"connect\":1.7927200000267476,\"done\":58.094631999963894}},\"session\":{\"id\":\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\",\"reused\":true}}]}},\"responseValidation\":{\"schema\":{\"valid\":true,\"message\":\"\",\"errors\":null},\"responseCode\":{\"valid\":true}},\"passed\":true,\"timings\":{\"started\":1797159398210,\"preProcessorsStarted\":1797159398211,\"preProcessorsCompleted\":1797159398211,\"postProcessorsStarted\":1797159398286,\"postProcessorsCompleted\":1797159398286,\"completed\":1797159398290},\"metaInfo\":{\"httpApiId\":537908317,\"httpApiName\":\"用户登录\",\"httpApiPath\":\"/api/users/login\",\"httpApiMethod\":\"post\",\"httpApiCaseName\":\"成功\",\"moduleId\":8876517,\"serverId\":\"default\"},\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}}",
+                    "visibility": "INHERITED",
+                    "moduleId": 8876517,
+                    "categoryId": 0,
+                    "tagIds": [],
+                    "apiTestDataList": [],
+                    "preProcessors": [],
+                    "postProcessors": [
+                      {
+                        "type": "extractor",
+                        "data": {
+                          "variableName": "token",
+                          "variableType": "environment",
+                          "subject": "responseJson",
+                          "template": "",
+                          "expression": "$.token",
+                          "extractSettings": {
+                            "expression": "$.token",
+                            "continueExtractorSettings": {
+                              "isContinueExtractValue": false,
+                              "JsonArrayValueIndexValue": ""
+                            }
+                          }
+                        },
+                        "defaultEnable": false,
+                        "enable": true
+                      }
+                    ],
+                    "inheritPostProcessors": {},
+                    "inheritPreProcessors": {}
+                  }
+                ],
                 "mocks": [],
                 "customApiFields": "{}",
                 "advancedSettings": {
@@ -505,7 +567,7 @@
                       "description": "用户JWT",
                       "type": "string",
                       "id": "myVCKsJmuu",
-                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -639,7 +701,7 @@
                       "description": "用户JWT",
                       "type": "string",
                       "id": "yObRrEszPO",
-                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -942,7 +1004,7 @@
                       "description": "",
                       "type": "string",
                       "id": "EcDlWnX8kj",
-                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMzExNTAsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoxfQ.gC9XEluHcn4RKxiBRNYNP4Uwj6q7muZ999lXP_0VeNM",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -1080,7 +1142,55 @@
                 "operationId": "",
                 "sourceUrl": "",
                 "ordering": 20,
-                "cases": [],
+                "cases": [
+                  {
+                    "id": 441345443,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功",
+                    "responseId": "145288744",
+                    "parameters": {
+                      "header": [
+                        {
+                          "id": "DeGW6pO7rL",
+                          "relatedName": "Authorization",
+                          "relatedId": "EcDlWnX8kj",
+                          "value": "{{token}}",
+                          "enable": true,
+                          "isDelete": false
+                        }
+                      ]
+                    },
+                    "commonParameters": {
+                      "query": [],
+                      "body": [],
+                      "header": [],
+                      "cookie": []
+                    },
+                    "requestBody": {
+                      "parameters": [],
+                      "data": "",
+                      "type": "none"
+                    },
+                    "auth": {},
+                    "securityScheme": {},
+                    "advancedSettings": {
+                      "disabledSystemHeaders": {},
+                      "isDefaultUrlEncoding": 2,
+                      "disableUrlEncoding": false
+                    },
+                    "requestResult": "{\"id\":\"temp.ecbddbbe-68c1-4baa-8bff-c0cf7296a503\",\"cursor\":{\"position\":0,\"iteration\":0,\"length\":1,\"cycles\":1,\"empty\":false,\"eof\":false,\"bof\":true,\"cr\":false,\"ref\":\"ecbddbbe-68c1-4baa-8bff-c0cf7296a503\",\"requestIndex\":0,\"httpRequestId\":\"35a187e3-7af3-40bd-aa26-4b7de9005393\"},\"type\":\"http\",\"response\":{\"id\":\"b028f0c3-e2c7-4af9-b711-f8b19326bf0d\",\"status\":\"OK\",\"code\":200,\"header\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:18:21 GMT\"},{\"key\":\"Content-Length\",\"value\":\"22\"}],\"trailer\":[],\"stream\":{\"type\":\"Buffer\",\"data\":[123,34,109,115,103,34,58,34,231,153,187,229,135,186,230,136,144,229,138,159,34,125]},\"cookie\":[],\"responseTime\":30,\"responseSize\":22,\"downloadedBytes\":22,\"type\":\"http\",\"tempFilePath\":\"\",\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}},\"timingPhases\":{\"prepare\":0.510245000012219,\"wait\":0.21946100005879998,\"dns\":0,\"tcp\":0,\"firstByte\":28.638433000072837,\"download\":0.5877000000327826,\"process\":0.050864999648183584,\"total\":30.006703999824822}},\"request\":{\"url\":{\"protocol\":\"http\",\"port\":\"3000\",\"path\":[\"api\",\"users\",\"logout\"],\"host\":[\"localhost\"],\"query\":[],\"variable\":[]},\"header\":[{\"disabled\":false,\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\",\"system\":true},{\"key\":\"Host\",\"value\":\"localhost:3000\",\"system\":true},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\",\"system\":true},{\"key\":\"Connection\",\"value\":\"keep-alive\",\"system\":true},{\"key\":\"Content-Length\",\"value\":0,\"system\":true}],\"method\":\"POST\",\"baseUrl\":\"http://localhost:3000\",\"body\":{},\"type\":\"http\"},\"history\":{\"execution\":{\"verbose\":true,\"sessions\":{\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\":{\"addresses\":{\"local\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":36340},\"remote\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":3000}}}},\"data\":[{\"request\":{\"method\":\"POST\",\"href\":\"http://localhost:3000/api/users/logout\",\"headers\":[{\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\"},{\"key\":\"Host\",\"value\":\"localhost:3000\"},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\"},{\"key\":\"Connection\",\"value\":\"keep-alive\"},{\"key\":\"Content-Length\",\"value\":\"0\"}],\"httpVersion\":\"1.1\"},\"response\":{\"statusCode\":200,\"headers\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:18:21 GMT\"},{\"key\":\"Content-Length\",\"value\":\"22\"}],\"httpVersion\":\"1.1\",\"downloadedBytes\":22},\"timings\":{\"start\":1797160701088,\"requestStart\":1797160701088,\"offset\":{\"request\":0.510245000012219,\"socket\":0.7297060000710189,\"response\":29.368139000143856,\"end\":29.95583900017664,\"lookup\":0.7297060000710189,\"connect\":0.7297060000710189,\"done\":30.006703999824822}},\"session\":{\"id\":\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\",\"reused\":true}}]}},\"responseValidation\":{\"schema\":{\"valid\":true,\"message\":\"\",\"errors\":null},\"responseCode\":{\"valid\":true}},\"passed\":true,\"timings\":{\"started\":1797160701083,\"preProcessorsStarted\":1797160701084,\"preProcessorsCompleted\":1797160701084,\"postProcessorsStarted\":1797160701119,\"postProcessorsCompleted\":1797160701119,\"completed\":1797160701120},\"metaInfo\":{\"httpApiId\":546743166,\"httpApiName\":\"用户登出\",\"httpApiPath\":\"/api/users/logout\",\"httpApiMethod\":\"post\",\"httpApiCaseName\":\"成功\",\"moduleId\":8876517,\"serverId\":\"default\"},\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}}",
+                    "visibility": "INHERITED",
+                    "moduleId": 8876517,
+                    "categoryId": 0,
+                    "tagIds": [],
+                    "apiTestDataList": [],
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPostProcessors": {},
+                    "inheritPreProcessors": {}
+                  }
+                ],
                 "mocks": [],
                 "customApiFields": "{}",
                 "advancedSettings": {
@@ -1113,7 +1223,7 @@
                       "description": "",
                       "type": "string",
                       "id": "4urERm6pZJ",
-                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -1330,7 +1440,7 @@
                       "id": "52DP5iYr4q",
                       "enable": true,
                       "name": "sort",
-                      "example": "created_at/deadline"
+                      "example": "created_at"
                     },
                     {
                       "required": false,
@@ -1339,7 +1449,7 @@
                       "id": "4BIQCife4z",
                       "enable": true,
                       "name": "order",
-                      "example": "asc/desc"
+                      "example": "asc"
                     },
                     {
                       "required": false,
@@ -1372,7 +1482,7 @@
                       "description": "JWT验证",
                       "type": "string",
                       "id": "SNKvgHpWLm",
-                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -1486,7 +1596,297 @@
                 "operationId": "",
                 "sourceUrl": "",
                 "ordering": 20,
-                "cases": [],
+                "cases": [
+                  {
+                    "id": 441345067,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "成功",
+                    "responseId": "156845413",
+                    "parameters": {
+                      "query": [
+                        {
+                          "id": "lzE63cQOP9",
+                          "relatedName": "completed",
+                          "relatedId": "voTiCF3R0P",
+                          "value": "false",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "KipmeDDDqx",
+                          "relatedName": "sort",
+                          "relatedId": "52DP5iYr4q",
+                          "value": "created_at",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "CMZFRCtQcd",
+                          "relatedName": "order",
+                          "relatedId": "4BIQCife4z",
+                          "value": "asc",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "Li1PhLIwuI",
+                          "relatedName": "page",
+                          "relatedId": "Yp0BCW8vCJ",
+                          "value": "1",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "OqyBHY82IO",
+                          "relatedName": "size",
+                          "relatedId": "d8LbSbAxDn",
+                          "value": "5",
+                          "enable": true,
+                          "isDelete": false
+                        }
+                      ],
+                      "header": [
+                        {
+                          "id": "oyyFSYiF6v",
+                          "relatedName": "Authorization",
+                          "relatedId": "SNKvgHpWLm",
+                          "value": "{{token}}",
+                          "enable": true,
+                          "isDelete": false
+                        }
+                      ]
+                    },
+                    "commonParameters": {
+                      "query": [],
+                      "body": [],
+                      "header": [],
+                      "cookie": []
+                    },
+                    "requestBody": {
+                      "parameters": [],
+                      "data": "",
+                      "type": "none"
+                    },
+                    "auth": {},
+                    "securityScheme": {},
+                    "advancedSettings": {
+                      "disabledSystemHeaders": {},
+                      "isDefaultUrlEncoding": 2,
+                      "disableUrlEncoding": false
+                    },
+                    "requestResult": "{\"id\":\"temp.32ec46db-62fc-4d67-bd47-f8378e52990b\",\"cursor\":{\"position\":0,\"iteration\":0,\"length\":1,\"cycles\":1,\"empty\":false,\"eof\":false,\"bof\":true,\"cr\":false,\"ref\":\"32ec46db-62fc-4d67-bd47-f8378e52990b\",\"requestIndex\":0,\"httpRequestId\":\"15e95d1a-3704-4392-8553-e2a5709d0d05\"},\"type\":\"http\",\"response\":{\"id\":\"719ad57f-8275-42ee-b5f9-3c4ff7ed3472\",\"status\":\"OK\",\"code\":200,\"header\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:07:23 GMT\"},{\"key\":\"Content-Length\",\"value\":\"384\"}],\"trailer\":[],\"stream\":{\"type\":\"Buffer\",\"data\":[123,34,109,115,103,34,58,34,232,142,183,229,143,150,230,136,144,229,138,159,34,44,34,112,97,103,101,34,58,49,44,34,115,105,122,101,34,58,53,44,34,116,111,100,111,115,34,58,91,123,34,105,100,34,58,53,55,44,34,116,105,116,108,101,34,58,34,116,101,115,116,95,116,105,116,108,101,34,44,34,99,111,110,116,101,110,116,34,58,34,116,101,115,116,95,99,111,110,116,101,110,116,34,44,34,99,111,109,112,108,101,116,101,100,34,58,102,97,108,115,101,44,34,100,101,97,100,108,105,110,101,34,58,34,50,48,50,54,45,49,50,45,49,51,84,49,53,58,51,50,58,50,48,46,57,50,54,43,48,56,58,48,48,34,44,34,99,114,101,97,116,101,100,95,97,116,34,58,34,50,48,50,54,45,49,50,45,49,48,84,49,52,58,50,51,58,51,52,46,48,51,55,43,48,56,58,48,48,34,125,44,123,34,105,100,34,58,53,56,44,34,116,105,116,108,101,34,58,34,116,101,115,116,95,116,105,116,108,101,34,44,34,99,111,110,116,101,110,116,34,58,34,116,101,115,116,95,99,111,110,116,101,110,116,34,44,34,99,111,109,112,108,101,116,101,100,34,58,102,97,108,115,101,44,34,100,101,97,100,108,105,110,101,34,58,34,50,48,50,54,45,49,50,45,49,51,84,49,53,58,51,50,58,50,48,46,57,50,54,43,48,56,58,48,48,34,44,34,99,114,101,97,116,101,100,95,97,116,34,58,34,50,48,50,54,45,49,50,45,49,48,84,49,53,58,49,57,58,49,50,46,54,51,52,43,48,56,58,48,48,34,125,93,44,34,116,111,116,97,108,34,58,50,125]},\"cookie\":[],\"responseTime\":14,\"responseSize\":384,\"downloadedBytes\":384,\"type\":\"http\",\"tempFilePath\":\"\",\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}},\"timingPhases\":{\"prepare\":0.7081710000056773,\"wait\":0.2023409998510033,\"dns\":0,\"tcp\":0,\"firstByte\":12.835558000020683,\"download\":0.8087200000882149,\"process\":0.14284899993799627,\"total\":14.697638999903575}},\"request\":{\"url\":{\"protocol\":\"http\",\"port\":\"3000\",\"path\":[\"api\",\"todos\"],\"host\":[\"localhost\"],\"query\":[{\"key\":\"completed\",\"value\":\"false\"},{\"key\":\"sort\",\"value\":\"created_at\"},{\"key\":\"order\",\"value\":\"asc\"},{\"key\":\"page\",\"value\":\"1\"},{\"key\":\"size\",\"value\":\"5\"}],\"variable\":[]},\"header\":[{\"disabled\":false,\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\",\"system\":true},{\"key\":\"Host\",\"value\":\"localhost:3000\",\"system\":true},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\",\"system\":true},{\"key\":\"Connection\",\"value\":\"keep-alive\",\"system\":true}],\"method\":\"GET\",\"baseUrl\":\"http://localhost:3000\",\"body\":{},\"type\":\"http\"},\"history\":{\"execution\":{\"verbose\":true,\"sessions\":{\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\":{\"addresses\":{\"local\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":36340},\"remote\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":3000}}}},\"data\":[{\"request\":{\"method\":\"GET\",\"href\":\"http://localhost:3000/api/todos?completed=false&sort=created_at&order=asc&page=1&size=5\",\"headers\":[{\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\"},{\"key\":\"Host\",\"value\":\"localhost:3000\"},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\"},{\"key\":\"Connection\",\"value\":\"keep-alive\"}],\"httpVersion\":\"1.1\"},\"response\":{\"statusCode\":200,\"headers\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:07:23 GMT\"},{\"key\":\"Content-Length\",\"value\":\"384\"}],\"httpVersion\":\"1.1\",\"downloadedBytes\":384},\"timings\":{\"start\":1797160043444,\"requestStart\":1797160043444,\"offset\":{\"request\":0.7081710000056773,\"socket\":0.9105119998566806,\"response\":13.746069999877363,\"end\":14.554789999965578,\"lookup\":0.9105119998566806,\"connect\":0.9105119998566806,\"done\":14.697638999903575}},\"session\":{\"id\":\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\",\"reused\":true}}]}},\"responseValidation\":{\"schema\":{\"valid\":true,\"message\":\"\",\"errors\":null},\"responseCode\":{\"valid\":true}},\"passed\":true,\"timings\":{\"started\":1797160043438,\"preProcessorsStarted\":1797160043440,\"preProcessorsCompleted\":1797160043440,\"postProcessorsStarted\":1797160043459,\"postProcessorsCompleted\":1797160043459,\"completed\":1797160043462},\"metaInfo\":{\"httpApiId\":539004437,\"httpApiName\":\"获取Todos\",\"httpApiPath\":\"/api/todos\",\"httpApiMethod\":\"get\",\"httpApiCaseName\":\"成功\",\"moduleId\":8876517,\"serverId\":\"default\"},\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}}",
+                    "visibility": "INHERITED",
+                    "moduleId": 8876517,
+                    "categoryId": 0,
+                    "tagIds": [],
+                    "apiTestDataList": [],
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPostProcessors": {},
+                    "inheritPreProcessors": {}
+                  },
+                  {
+                    "id": 441345388,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "未登录",
+                    "responseId": "342686539",
+                    "parameters": {
+                      "query": [
+                        {
+                          "id": "CTvtO9pSxo",
+                          "relatedId": "voTiCF3R0P",
+                          "relatedName": "completed",
+                          "value": "false",
+                          "enable": true,
+                          "isDelete": false,
+                          "schema": {
+                            "type": "boolean"
+                          }
+                        },
+                        {
+                          "id": "nEoe2dlncV",
+                          "relatedId": "52DP5iYr4q",
+                          "relatedName": "sort",
+                          "value": "created_at",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "9q2L0Fflzb",
+                          "relatedId": "4BIQCife4z",
+                          "relatedName": "order",
+                          "value": "asc",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "55j0djhtcX",
+                          "relatedId": "Yp0BCW8vCJ",
+                          "relatedName": "page",
+                          "value": "1",
+                          "enable": true,
+                          "isDelete": false,
+                          "schema": {
+                            "type": "integer"
+                          }
+                        },
+                        {
+                          "id": "ngIoISqj5k",
+                          "relatedId": "d8LbSbAxDn",
+                          "relatedName": "size",
+                          "value": "5",
+                          "enable": true,
+                          "isDelete": false,
+                          "schema": {
+                            "type": "integer"
+                          }
+                        }
+                      ],
+                      "path": [],
+                      "cookie": [],
+                      "header": [
+                        {
+                          "id": "8nWIuELXa2",
+                          "relatedId": "SNKvgHpWLm",
+                          "relatedName": "Authorization",
+                          "value": "{{token}}",
+                          "enable": false,
+                          "isDelete": false
+                        }
+                      ]
+                    },
+                    "commonParameters": {
+                      "query": [],
+                      "body": [],
+                      "header": [],
+                      "cookie": []
+                    },
+                    "requestBody": {
+                      "parameters": [],
+                      "data": "",
+                      "generateMode": "normal"
+                    },
+                    "auth": {},
+                    "securityScheme": {},
+                    "advancedSettings": {
+                      "disabledSystemHeaders": {},
+                      "isDefaultUrlEncoding": 2,
+                      "disableUrlEncoding": false
+                    },
+                    "requestResult": "{\"id\":\"temp.29a7d5d8-5075-44e9-8cfd-bc0573c0b554\",\"cursor\":{\"position\":0,\"iteration\":0,\"length\":1,\"cycles\":1,\"empty\":false,\"eof\":false,\"bof\":true,\"cr\":false,\"ref\":\"29a7d5d8-5075-44e9-8cfd-bc0573c0b554\",\"requestIndex\":0,\"httpRequestId\":\"ac4351bb-9c3c-4d32-8d17-3da8c65bd2a2\"},\"type\":\"http\",\"response\":{\"id\":\"c66160a2-61e8-4f63-ae39-55246ac0528d\",\"status\":\"Unauthorized\",\"code\":401,\"header\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:15:42 GMT\"},{\"key\":\"Content-Length\",\"value\":\"40\"}],\"trailer\":[],\"stream\":{\"type\":\"Buffer\",\"data\":[123,34,101,114,114,111,114,34,58,34,77,105,115,115,105,110,103,32,65,117,116,104,111,114,105,122,97,116,105,111,110,32,72,101,97,100,101,114,34,125]},\"cookie\":[],\"responseTime\":2,\"responseSize\":40,\"downloadedBytes\":40,\"type\":\"http\",\"tempFilePath\":\"\",\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}},\"request\":{\"url\":{\"protocol\":\"http\",\"port\":\"3000\",\"path\":[\"api\",\"todos\"],\"host\":[\"localhost\"],\"query\":[{\"key\":\"completed\",\"value\":\"false\"},{\"key\":\"sort\",\"value\":\"created_at\"},{\"key\":\"order\",\"value\":\"asc\"},{\"key\":\"page\",\"value\":\"1\"},{\"key\":\"size\",\"value\":\"5\"}],\"variable\":[]},\"header\":[{\"disabled\":true,\"key\":\"Authorization\",\"value\":\"{{token}}\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\",\"system\":true},{\"key\":\"Host\",\"value\":\"localhost:3000\",\"system\":true},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\",\"system\":true},{\"key\":\"Connection\",\"value\":\"keep-alive\",\"system\":true}],\"method\":\"GET\",\"baseUrl\":\"http://localhost:3000\",\"body\":{},\"type\":\"http\"},\"history\":{\"execution\":{\"verbose\":true,\"sessions\":{\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\":{\"addresses\":{\"local\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":36340},\"remote\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":3000}}}},\"data\":[{\"request\":{\"method\":\"GET\",\"href\":\"http://localhost:3000/api/todos?completed=false&sort=created_at&order=asc&page=1&size=5\",\"headers\":[{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\"},{\"key\":\"Host\",\"value\":\"localhost:3000\"},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\"},{\"key\":\"Connection\",\"value\":\"keep-alive\"}],\"httpVersion\":\"1.1\"},\"response\":{\"statusCode\":401,\"headers\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:15:42 GMT\"},{\"key\":\"Content-Length\",\"value\":\"40\"}],\"httpVersion\":\"1.1\",\"downloadedBytes\":40},\"timings\":{\"start\":1797160542754,\"requestStart\":1797160542755,\"offset\":{\"request\":0.8346599997021258,\"socket\":1.1900989999994636,\"response\":1.6885269996710122,\"end\":2.1585909998975694,\"lookup\":1.1900989999994636,\"connect\":1.1900989999994636,\"done\":2.215647999662906}},\"session\":{\"id\":\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\",\"reused\":true}}]}},\"responseValidation\":{\"schema\":{\"valid\":true,\"message\":\"\",\"errors\":null},\"responseCode\":{\"valid\":true}},\"passed\":false,\"timings\":{\"started\":1797160542748,\"preProcessorsStarted\":1797160542749,\"preProcessorsCompleted\":1797160542749,\"postProcessorsStarted\":1797160542758,\"postProcessorsCompleted\":1797160542758,\"completed\":1797160542760},\"metaInfo\":{\"httpApiId\":539004437,\"httpApiName\":\"获取Todos\",\"httpApiPath\":\"/api/todos\",\"httpApiMethod\":\"get\",\"httpApiCaseName\":\"成功\",\"moduleId\":8876517,\"serverId\":\"default\"},\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}}",
+                    "visibility": "INHERITED",
+                    "moduleId": 8876517,
+                    "categoryId": 0,
+                    "tagIds": [],
+                    "apiTestDataList": [],
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPostProcessors": {},
+                    "inheritPreProcessors": {}
+                  },
+                  {
+                    "id": 441345448,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "登出后访问-401",
+                    "responseId": "342686539",
+                    "parameters": {
+                      "query": [
+                        {
+                          "id": "UJtIESDUw3",
+                          "relatedId": "voTiCF3R0P",
+                          "relatedName": "completed",
+                          "value": "false",
+                          "enable": true,
+                          "isDelete": false,
+                          "schema": {
+                            "type": "boolean"
+                          }
+                        },
+                        {
+                          "id": "DummuS615H",
+                          "relatedId": "52DP5iYr4q",
+                          "relatedName": "sort",
+                          "value": "created_at",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "LMubQFXD21",
+                          "relatedId": "4BIQCife4z",
+                          "relatedName": "order",
+                          "value": "asc",
+                          "enable": true,
+                          "isDelete": false
+                        },
+                        {
+                          "id": "2EUWy7Lr0u",
+                          "relatedId": "Yp0BCW8vCJ",
+                          "relatedName": "page",
+                          "value": "1",
+                          "enable": true,
+                          "isDelete": false,
+                          "schema": {
+                            "type": "integer"
+                          }
+                        },
+                        {
+                          "id": "0mIdrUPvud",
+                          "relatedId": "d8LbSbAxDn",
+                          "relatedName": "size",
+                          "value": "5",
+                          "enable": true,
+                          "isDelete": false,
+                          "schema": {
+                            "type": "integer"
+                          }
+                        }
+                      ],
+                      "path": [],
+                      "cookie": [],
+                      "header": [
+                        {
+                          "id": "JDhL9lPAxT",
+                          "relatedId": "SNKvgHpWLm",
+                          "relatedName": "Authorization",
+                          "value": "{{token}}",
+                          "enable": true,
+                          "isDelete": false
+                        }
+                      ]
+                    },
+                    "commonParameters": {
+                      "query": [],
+                      "body": [],
+                      "header": [],
+                      "cookie": []
+                    },
+                    "requestBody": {
+                      "parameters": [],
+                      "data": "",
+                      "generateMode": "normal"
+                    },
+                    "auth": {},
+                    "securityScheme": {},
+                    "advancedSettings": {
+                      "disabledSystemHeaders": {},
+                      "isDefaultUrlEncoding": 2,
+                      "disableUrlEncoding": false
+                    },
+                    "requestResult": "{\"id\":\"temp.8a09a752-3513-43a2-9802-99d9d03b931d\",\"cursor\":{\"position\":0,\"iteration\":0,\"length\":1,\"cycles\":1,\"empty\":false,\"eof\":false,\"bof\":true,\"cr\":false,\"ref\":\"8a09a752-3513-43a2-9802-99d9d03b931d\",\"requestIndex\":0,\"httpRequestId\":\"734e297a-ae3a-4802-b954-47e613f117e7\"},\"type\":\"http\",\"response\":{\"id\":\"dbdd5669-6b41-42ed-927a-4815356ccafd\",\"status\":\"Unauthorized\",\"code\":401,\"header\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:19:02 GMT\"},{\"key\":\"Content-Length\",\"value\":\"25\"}],\"trailer\":[],\"stream\":{\"type\":\"Buffer\",\"data\":[123,34,101,114,114,111,114,34,58,34,105,110,118,97,108,105,100,32,116,111,107,101,110,34,125]},\"cookie\":[],\"responseTime\":7,\"responseSize\":25,\"downloadedBytes\":25,\"type\":\"http\",\"tempFilePath\":\"\",\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}},\"request\":{\"url\":{\"protocol\":\"http\",\"port\":\"3000\",\"path\":[\"api\",\"todos\"],\"host\":[\"localhost\"],\"query\":[{\"key\":\"completed\",\"value\":\"false\"},{\"key\":\"sort\",\"value\":\"created_at\"},{\"key\":\"order\",\"value\":\"asc\"},{\"key\":\"page\",\"value\":\"1\"},{\"key\":\"size\",\"value\":\"5\"}],\"variable\":[]},\"header\":[{\"disabled\":false,\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\",\"system\":true},{\"key\":\"Host\",\"value\":\"localhost:3000\",\"system\":true},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\",\"system\":true},{\"key\":\"Connection\",\"value\":\"keep-alive\",\"system\":true}],\"method\":\"GET\",\"baseUrl\":\"http://localhost:3000\",\"body\":{},\"type\":\"http\"},\"history\":{\"execution\":{\"verbose\":true,\"sessions\":{\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\":{\"addresses\":{\"local\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":36340},\"remote\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":3000}}}},\"data\":[{\"request\":{\"method\":\"GET\",\"href\":\"http://localhost:3000/api/todos?completed=false&sort=created_at&order=asc&page=1&size=5\",\"headers\":[{\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\"},{\"key\":\"Host\",\"value\":\"localhost:3000\"},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\"},{\"key\":\"Connection\",\"value\":\"keep-alive\"}],\"httpVersion\":\"1.1\"},\"response\":{\"statusCode\":401,\"headers\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:19:02 GMT\"},{\"key\":\"Content-Length\",\"value\":\"25\"}],\"httpVersion\":\"1.1\",\"downloadedBytes\":25},\"timings\":{\"start\":1797160742507,\"requestStart\":1797160742508,\"offset\":{\"request\":0.597719999961555,\"socket\":0.8809309997595847,\"response\":7.006821000017226,\"end\":7.509703999850899,\"lookup\":0.8809309997595847,\"connect\":0.8809309997595847,\"done\":7.720588999800384}},\"session\":{\"id\":\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\",\"reused\":true}}]}},\"responseValidation\":{\"schema\":{\"valid\":true,\"message\":\"\",\"errors\":null},\"responseCode\":{\"valid\":true}},\"passed\":false,\"timings\":{\"started\":1797160742500,\"preProcessorsStarted\":1797160742502,\"preProcessorsCompleted\":1797160742502,\"postProcessorsStarted\":1797160742517,\"postProcessorsCompleted\":1797160742517,\"completed\":1797160742519},\"metaInfo\":{\"httpApiId\":539004437,\"httpApiName\":\"获取Todos\",\"httpApiPath\":\"/api/todos\",\"httpApiMethod\":\"get\",\"httpApiCaseName\":\"成功\",\"moduleId\":8876517,\"serverId\":\"default\"},\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}}",
+                    "visibility": "INHERITED",
+                    "moduleId": 8876517,
+                    "categoryId": 0,
+                    "tagIds": [],
+                    "apiTestDataList": [],
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPostProcessors": {},
+                    "inheritPreProcessors": {}
+                  }
+                ],
                 "mocks": [],
                 "customApiFields": "{}",
                 "advancedSettings": {
@@ -1523,12 +1923,9 @@
                       "name": "id",
                       "required": true,
                       "description": "",
-                      "type": "integer",
+                      "type": "string",
                       "enable": true,
-                      "example": "1",
-                      "schema": {
-                        "type": "integer"
-                      }
+                      "example": "1"
                     }
                   ],
                   "header": [
@@ -1537,7 +1934,7 @@
                       "description": "JWT验证",
                       "type": "string",
                       "id": "NH9kA1uyu6",
-                      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxNDI5NzcsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjoyfQ.3LxWh9ctj_LsM4WVbLqxuoR2m3uvX1r18o2oGzluR4w",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -1656,7 +2053,68 @@
                 "operationId": "",
                 "sourceUrl": "",
                 "ordering": 10,
-                "cases": [],
+                "cases": [
+                  {
+                    "id": 441345335,
+                    "type": "DEBUG_CASE",
+                    "path": null,
+                    "name": "越权访问",
+                    "responseId": "124168399",
+                    "parameters": {
+                      "query": [],
+                      "path": [
+                        {
+                          "id": "id#0",
+                          "name": "id",
+                          "relatedId": "id#0",
+                          "enable": true,
+                          "isDelete": false,
+                          "value": "",
+                          "relatedName": "id"
+                        }
+                      ],
+                      "cookie": [],
+                      "header": [
+                        {
+                          "id": "QF1M1g0ElE",
+                          "relatedId": "NH9kA1uyu6",
+                          "relatedName": "Authorization",
+                          "value": "{{token}}",
+                          "enable": true,
+                          "isDelete": false
+                        }
+                      ]
+                    },
+                    "commonParameters": {
+                      "query": [],
+                      "body": [],
+                      "header": [],
+                      "cookie": []
+                    },
+                    "requestBody": {
+                      "parameters": [],
+                      "data": "",
+                      "generateMode": "normal"
+                    },
+                    "auth": {},
+                    "securityScheme": {},
+                    "advancedSettings": {
+                      "disabledSystemHeaders": {},
+                      "isDefaultUrlEncoding": 2,
+                      "disableUrlEncoding": false
+                    },
+                    "requestResult": "{\"id\":\"temp.adb30252-33cd-42b1-892b-88a94a65b0e1\",\"cursor\":{\"position\":0,\"iteration\":0,\"length\":1,\"cycles\":1,\"empty\":false,\"eof\":false,\"bof\":true,\"cr\":false,\"ref\":\"adb30252-33cd-42b1-892b-88a94a65b0e1\",\"requestIndex\":0,\"httpRequestId\":\"054392e4-f787-42a1-867e-82a34d336aa6\"},\"type\":\"http\",\"response\":{\"id\":\"4e6d465f-ce5e-4c4d-a645-c527a516a099\",\"status\":\"Not Found\",\"code\":404,\"header\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:13:31 GMT\"},{\"key\":\"Content-Length\",\"value\":\"36\"}],\"trailer\":[],\"stream\":{\"type\":\"Buffer\",\"data\":[123,34,101,114,114,111,114,34,58,34,228,184,141,229,173,152,229,156,168,230,136,150,230,151,160,230,157,131,232,174,191,233,151,174,34,125]},\"cookie\":[],\"responseTime\":11,\"responseSize\":36,\"downloadedBytes\":36,\"type\":\"http\",\"tempFilePath\":\"\",\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}},\"request\":{\"url\":{\"protocol\":\"http\",\"port\":\"3000\",\"path\":[\"api\",\"todos\",\"5201314\"],\"host\":[\"localhost\"],\"query\":[],\"variable\":[]},\"header\":[{\"disabled\":false,\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\",\"system\":true},{\"key\":\"Host\",\"value\":\"localhost:3000\",\"system\":true},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\",\"system\":true},{\"key\":\"Connection\",\"value\":\"keep-alive\",\"system\":true}],\"method\":\"GET\",\"baseUrl\":\"http://localhost:3000\",\"body\":{},\"type\":\"http\"},\"history\":{\"execution\":{\"verbose\":true,\"sessions\":{\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\":{\"addresses\":{\"local\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":36340},\"remote\":{\"address\":\"::1\",\"family\":\"IPv6\",\"port\":3000}}}},\"data\":[{\"request\":{\"method\":\"GET\",\"href\":\"http://localhost:3000/api/todos/5201314\",\"headers\":[{\"key\":\"Authorization\",\"value\":\"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc0MTg5MTgsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjozfQ.No5SUnBUCywdqFi4JYsicgpuAJ9UrPAm-1pqB7xtSXk\"},{\"key\":\"User-Agent\",\"value\":\"Apifox/1.0.0 (https://apifox.com)\"},{\"key\":\"Accept\",\"value\":\"*/*\"},{\"key\":\"Host\",\"value\":\"localhost:3000\"},{\"key\":\"Accept-Encoding\",\"value\":\"gzip, deflate, br\"},{\"key\":\"Connection\",\"value\":\"keep-alive\"}],\"httpVersion\":\"1.1\"},\"response\":{\"statusCode\":404,\"headers\":[{\"key\":\"Content-Type\",\"value\":\"application/json; charset=utf-8\"},{\"key\":\"Date\",\"value\":\"Sun, 13 Dec 2026 11:13:31 GMT\"},{\"key\":\"Content-Length\",\"value\":\"36\"}],\"httpVersion\":\"1.1\",\"downloadedBytes\":36},\"timings\":{\"start\":1797160411595,\"requestStart\":1797160411596,\"offset\":{\"request\":0.7472430001944304,\"socket\":0.9962610001675785,\"response\":10.748680000193417,\"end\":11.308562000282109,\"lookup\":0.9962610001675785,\"connect\":0.9962610001675785,\"done\":11.359377000015229}},\"session\":{\"id\":\"7e6b6217-7cd0-4075-8bbe-48f32e9e00c7\",\"reused\":true}}]}},\"responseValidation\":{\"schema\":{\"valid\":true,\"message\":\"\",\"errors\":null},\"responseCode\":{\"valid\":true}},\"passed\":false,\"timings\":{\"started\":1797160411589,\"preProcessorsStarted\":1797160411590,\"preProcessorsCompleted\":1797160411590,\"postProcessorsStarted\":1797160411607,\"postProcessorsCompleted\":1797160411607,\"completed\":1797160411609},\"metaInfo\":{\"httpApiId\":542323736,\"httpApiName\":\"获取todo\",\"httpApiPath\":\"/api/todos/5201314\",\"httpApiMethod\":\"get\",\"httpApiCaseName\":\"成功\",\"moduleId\":8876517,\"serverId\":\"default\"},\"socketSession\":{\"addresses\":{\"local\":\"::1\",\"remote\":\"::1\"},\"httpVersion\":\"1.1\",\"tls\":{\"protocol\":\"\",\"cipherName\":\"\"},\"cert\":{\"subjectCN\":\"\",\"issuerCN\":\"\",\"validUntil\":\"\"}}}",
+                    "visibility": "INHERITED",
+                    "moduleId": 8876517,
+                    "categoryId": 0,
+                    "tagIds": [],
+                    "apiTestDataList": [],
+                    "preProcessors": [],
+                    "postProcessors": [],
+                    "inheritPostProcessors": {},
+                    "inheritPreProcessors": {}
+                  }
+                ],
                 "mocks": [],
                 "customApiFields": "{}",
                 "advancedSettings": {
@@ -1706,7 +2164,7 @@
                       "description": "",
                       "type": "string",
                       "id": "HizepSWnMc",
-                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -1905,7 +2363,7 @@
                       "description": "JWT验证",
                       "type": "string",
                       "id": "I3xZX8IdsV",
-                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTYwMjkxMTIsInVzZXJJRCI6NTAsInVzZXJuYW1lIjoi5rWL6K-VMTEtMjcifQ.FG2olsgI7pHXYo6RHh_poWbH6dwR3lVGYjdtelrL5DA",
+                      "example": "{{token}}",
                       "enable": true,
                       "name": "Authorization"
                     }
@@ -2353,7 +2811,15 @@
     {
       "name": "开发环境",
       "requestProxyAgentSettings": {},
-      "variables": [],
+      "variables": [
+        {
+          "name": "token",
+          "value": "",
+          "description": "",
+          "initialValue": "",
+          "isSync": true
+        }
+      ],
       "parameters": {
         "cookie": [],
         "query": [],
