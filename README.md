@@ -17,8 +17,7 @@
 ## 2.快速开始
 ---
 ### 2.0 Docker一键部署
-> 使用docker一键部署  
-下载release里的镜像go_mall.tar
+>下载release里的镜像go_mall.tar
 ```bash
 docker load < go_mall.tar
 docker run -d -p 3000:3000 eliaukxfw/go_mall:latest
