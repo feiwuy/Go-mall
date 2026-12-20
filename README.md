@@ -65,9 +65,22 @@ go run .
 ### 2.6 测试
 使用简单的自动化测试
 ```bash
-go test main_test.go -v
+go test -count=1 -v .
 ```
->脚本应最终返回ok
+
+实际结果：
+```
+=== RUN   TestUserOption
+--- PASS: TestUserOption (0.28s)
+=== RUN   TestProfile
+--- PASS: TestProfile (0.84s)
+=== RUN   TestTodo
+--- PASS: TestTodo (0.69s)
+=== RUN   TestDBFailure
+--- PASS: TestDBFailure (0.29s)
+PASS
+ok  	gomall	2.227s
+```
 
 ## 3.使用
 打开 http://localhost:3000/ 后：
@@ -104,8 +117,27 @@ go test main_test.go -v
 ```http
 Authorization: Bearer <token>
 ```
->详细可查询[ApiFox文档](https://s.apifox.cn/629110e5-3e1f-4c60-9428-463035977cea)
+>详细可查询[ApiFox文档](https://s.apifox.cn/629110e5-3e1f-4c60-9428-463035977cea)  
 >[本地文档](./doc/apifox_api.json)
+
+调试用例保存在 Apifox 在线项目中（OpenAPI 导出不包含用例）：
+- 单接口用例：正常登录、列表筛选排序分页、未登录 401、越权 404、登出后访问 401
+- 自动化场景「登录_登出_凭证失效验证」：登录 200 → 登出 200 → 访问 /api/todos 401，3/3 通过
+- 运行报告：[doc/test_report.html](./doc/test_report.html)
+
+### 4.1 导入到 Apifox
+
+仓库提供 OpenAPI 3.0 定义：[doc/api.yaml](./doc/api.yaml)（另附 Apifox 原生导出 [doc/apifox_api.json](./doc/apifox_api.json)）。
+
+1. Apifox → 新建项目 → 项目设置 → 导入数据 → OpenAPI/Swagger → 选择 `doc/api.yaml`
+2. 进入「环境管理」→ 开发环境：
+   - 前置 URL：`http://localhost:3000`
+   - 变量 `token`：先留空
+3. 运行「用户登录」接口，在「后置操作」中提取变量：
+   - 变量名 `token`，来源 JSON Path，表达式 `$.token`，作用域选环境变量
+4. 其余鉴权接口的 Header 统一写 `Authorization: {{token}}`
+
+>登录返回的 token 已含 `Bearer ` 前缀，**不要**写成 `Bearer {{token}}`，否则会双 Bearer 导致 401。
 
 ### 列表查询参数
 
@@ -118,6 +150,14 @@ Authorization: Bearer <token>
 | size | integer | 1~100，**不传表示不分页** |
 
 ---
+
+### 示例账号
+
+| 用户名 | 密码 |
+|---|---|
+| 测试账号 | 123456 |
+
+>示例账号仅用于本地调试，实际使用请自行注册。文档中的 token 为已失效的占位示例。
 
 ## 5. 完成情况
 
@@ -147,8 +187,53 @@ Authorization: Bearer <token>
 
 ---
 
-## 6. 已知问题
+## 6. 验证记录
+
+### 6.1 浏览器操作
+
+| 步骤 | 操作 | 结果 |
+|---|---|---|
+| 1 | 打开 http://localhost:3000/ | 显示登录/注册界面 |
+| 2 | 注册新账号 | 提示注册成功 |
+| 3 | 登录 | 进入待办列表 |
+| 4 | 新建待办（含截止时间） | 列表出现新条目，按临期/逾期着色 |
+| 5 | 勾选完成 | 状态更新 |
+| 6 | 编辑标题/内容 | 列表实时更新 |
+| 7 | 筛选「未完成」+ 按截止时间升序 | 按条件过滤排序 |
+| 8 | 每页 5 条翻到第 2 页 | 分页器显示总数与页码 |
+| 9 | 只改用户名 | 成功且保持登录 |
+| 10 | 修改密码 | 成功并自动登出 |
+| 11 | 用旧密码登录 | 提示用户名或密码错误 |
+| 12 | 退出登录后刷新页面 | 回到登录界面 |
+| 13 | 切换亮色/暗色主题 | 生效并持久化 |
+
+### 6.2 Apifox 调试
+
+| 用例 | 期望 | 实际 |
+|---|---|---|
+| 正常登录 | 200 | 200 |
+| 列表筛选排序分页 | 200 | 200 |
+| 未登录访问 /api/todos | 401 Missing Authorization Header | 401 |
+| 越权访问他人待办 | 404 不存在或无权访问 | 404 |
+| 登出后旧 token | 401 invalid token | 401 |
+
+自动化场景「登录_登出_凭证失效验证」3/3 通过，报告见 [doc/test_report.html](./doc/test_report.html)。
+
+### 6.3 应用重启验证
+
+1. 启动服务，注册登录并新建待办
+2. Ctrl+C 停止，重新 go run .
+3. 刷新页面：待办仍在（MySQL 持久化），登录状态仍有效
+4. 退出登录后重启，用旧 token 请求 /api/todos：401，说明 token_version 持久化生效
+
+## 7. 已知问题
 1.在之前的Git提交中将保存密码的config.yml错误上传  
 2.退出登录后token-version刷新导致旧token失效,全设备下线,需要重新登录  
-3.部分返回体的状态码不匹配  
-4.修改密码后需重新登录  
+3.部分返回体的状态码可能不匹配  
+4.修改密码后需重新登录(旧token失效)  
+
+## 8. 未完成内容
+
+- Docker / Docker Compose 容器化：选做项，未实现
+- 未配置 CI 自动化流水线
+- Apifox 调试用例仅保存在在线项目中，不随 OpenAPI 导出（已导出测试报告留档）

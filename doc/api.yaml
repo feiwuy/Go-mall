@@ -335,10 +335,9 @@ paths:
                     description: 登录成功后返回的jwt
                 required:
                   - token
-              example:
-                token: >-
-                  Bearer
-                  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTcxMjc4NzEsInVzZXJJRCI6NjMsInVzZXJuYW1lIjoi5rWL6K-V6LSm5Y-3IiwidmVyIjowfQ.Qa9qcsLhe3FEGvFkRxYXnFHr12my4nDnMiXYTVJiqso
+              example: |-
+                {
+                    "token": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6...
           headers: {}
         '400':
           description: 请求参数非法
