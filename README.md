@@ -16,6 +16,14 @@
 
 ## 2.快速开始
 ---
+### 2.0 Docker一键部署
+> 使用docker一键部署
+下载release里的镜像go_mall.tar
+```bash
+docker load < go_mall.tar
+docker run -d -p 3000:3000 eliaukxfw/go_mall:latest
+```
+
 ### 2.1 准备数据库
 ```sql
 mysql -u <username> -p < config/schema.sql
@@ -183,7 +191,7 @@ Authorization: Bearer <token>
 - [x] 初始化脚本 `config/schema.sql`（可重复执行）
 - [x] 自动化测试 4 组，覆盖正常 / 异常 / 越权 / DB 故障
 - [x] Apifox 接口文档与调试用例
-- [x] Docker 化
+- [] Docker 化
 
 ---
 
@@ -231,8 +239,10 @@ Authorization: Bearer <token>
 2.退出登录后token-version刷新导致旧token失效,全设备下线,需要重新登录  
 3.部分返回体的状态码可能不匹配  
 4.修改密码后需重新登录(旧token失效)  
+5.docker镜像过于简单
 
 ## 8. 未完成内容
 
+- docker-file由AI生成,只在release提供了一个可用镜像
 - 未配置 CI 自动化流水线
 - Apifox 调试用例仅保存在在线项目中，不随 OpenAPI 导出（已导出测试报告留档）
