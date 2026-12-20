@@ -234,6 +234,5 @@ Authorization: Bearer <token>
 
 ## 8. 未完成内容
 
-- Docker / Docker Compose 容器化：选做项，未实现
 - 未配置 CI 自动化流水线
 - Apifox 调试用例仅保存在在线项目中，不随 OpenAPI 导出（已导出测试报告留档）
