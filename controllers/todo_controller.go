@@ -146,6 +146,7 @@ func GetTodos(ctx *gin.Context) {
 	// db = 条件, query = 条件 + 排序 + 分页
 	query := db
 	if column == "deadline" {
+		// deadline IS NULL 结果为 0/1 ,ASC 排序就是 0 在前, 1 在后
 		query = query.Order("deadline IS NULL ASC, deadline " + order + ", id " + order)
 	} else {
 		query = query.Order("created_at " + order + ", id " + order)

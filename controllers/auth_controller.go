@@ -59,6 +59,11 @@ func Register(ctx *gin.Context) {
 
 	// 插入数据
 	if err := global.DB.Create(&user).Error; err != nil {
+		// 当遇到两人同时注册一个用户名时可能出现并发问题,这时GORM会报ErrDuplicatedKey,我们可以在连接数据库时开启TranslateError把驱动错误(1062)转为GORM错误
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			ctx.JSON(http.StatusConflict, gin.H{"error": "该用户名已被占用"})
+			return
+		}
 		log.Printf("failed to insert data to database, error = %v", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
 		return

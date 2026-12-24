@@ -14,7 +14,9 @@ import (
 // InitDB 初始化数据库连接
 func InitDB() {
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local", AppConfig.DataBase.User, AppConfig.DataBase.Password, AppConfig.DataBase.Host, AppConfig.DataBase.Port, AppConfig.DataBase.Name)
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
+	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{
+		TranslateError: true,
+	})
 	if err != nil {
 		log.Fatalf("Failed to initial database, error: %v", err)
 	}
