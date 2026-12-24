@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -191,10 +192,10 @@ func GetTodoByID(ctx *gin.Context) {
 
 func UpdateTodo(ctx *gin.Context) {
 	type Update struct {
-		Title     string     `json:"title" binding:"required"`
-		Content   string     `json:"content"`
-		Completed bool       `json:"completed"`
-		Deadline  *time.Time `json:"deadline"`
+		Title     *string         `json:"title" binding:"required"`
+		Content   *string         `json:"content"`
+		Completed *bool           `json:"completed"`
+		Deadline  json.RawMessage `json:"deadline"`
 	}
 	var update Update
 
@@ -217,10 +218,33 @@ func UpdateTodo(ctx *gin.Context) {
 		return
 	}
 
-	todo.Title = update.Title
-	todo.Content = update.Content
-	todo.Completed = update.Completed
-	todo.Deadline = update.Deadline
+	// 局部更新
+	if update.Title != nil {
+		if *update.Title == "" {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+			return
+		}
+		todo.Title = *update.Title
+	}
+	if update.Content != nil {
+		todo.Content = *update.Content
+	}
+	if update.Completed != nil {
+		todo.Completed = *update.Completed
+	}
+	if update.Deadline != nil {
+		// update.Deadline 是 json.RawMessage 类型,保留了 json 原始信息
+		if string(update.Deadline) == "null" {
+			todo.Deadline = nil
+		} else {
+			var deadline time.Time
+			if err := json.Unmarshal(update.Deadline, &deadline); err != nil {
+				ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
+				return
+			}
+			todo.Deadline = &deadline
+		}
+	}
 
 	if err := global.DB.Save(&todo).Error; err != nil {
 		log.Printf("failed to update todo, error = %v", err)
