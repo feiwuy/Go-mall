@@ -471,10 +471,10 @@
           </label>
           <label class="tool-field">每页
             <select id="page-size">
-              <option value="0">不分页</option>
               <option value="5">5 条</option>
               <option value="10">10 条</option>
               <option value="20">20 条</option>
+              <option value="50" selected>50 条</option>
             </select>
           </label>
         </div>
@@ -603,8 +603,8 @@
       let session = new AbortController();
       let latestListLoad = null;
       // 列表查询状态。filter/order/sort 的默认值刻意与后端默认一致，
-      // pageSize 为 0 表示不分页——此时请求就是裸 /api/todos。
-      const query = { filter: 'all', sort: 'created_at', order: 'desc', page: 1, size: 0 };
+      // 默认每页 50 条，与后端不传 size 时的默认值保持一致。
+      const query = { filter: 'all', sort: 'created_at', order: 'desc', page: 1, size: 50 };
 
       function applyTheme(name) {
         themeSelect.value = name || 'nanom';
@@ -778,15 +778,15 @@
         $('#list-state').hidden = false;
         $('#list-state-text').textContent = '正在翻开你的清单…';
         $('#retry-todos').hidden = true;
-        // 换账户后回到默认视图：不分页、全量、按创建时间降序。
+        // 换账户后回到默认视图：每页 50 条、按创建时间降序。
         query.filter = 'all';
         query.sort = 'created_at';
         query.order = 'desc';
         query.page = 1;
-        query.size = 0;
+        query.size = 50;
         sortKeySelect.value = query.sort;
         sortOrderSelect.value = query.order;
-        pageSizeSelect.value = '0';
+        pageSizeSelect.value = '50';
         for (const button of filterButtons) {
           button.setAttribute('aria-pressed', String(button.dataset.filter === query.filter));
         }
@@ -1123,7 +1123,7 @@
       });
       pageSizeSelect.addEventListener('change', () => {
         message(todoMsg);
-        applyQuery({ size: Number(pageSizeSelect.value) || 0 });
+        applyQuery({ size: Number(pageSizeSelect.value) || 50 });
       });
       pagePrev.addEventListener('click', () => {
         if (query.page <= 1) return;

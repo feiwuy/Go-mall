@@ -133,7 +133,7 @@ func GetTodos(ctx *gin.Context) {
 	}
 
 	var total int64
-	if size > 0 {
+	if size >= 0 {
 		// 用session克隆一份statement记录count
 		if err := db.Session(&gorm.Session{}).Count(&total).Error; err != nil {
 			log.Printf("failed to get total page, error = %v", err)
@@ -149,19 +149,17 @@ func GetTodos(ctx *gin.Context) {
 	} else {
 		query = query.Order("created_at " + order + ", id " + order)
 	}
-	if size > 0 {
-		query = query.Offset((page - 1) * size).Limit(size)
+	// 不分页时默认size=50
+	if size == 0 {
+		size = 50
 	}
+	query = query.Offset((page - 1) * size).Limit(size)
 
 	todos := make([]models.TodoList, 0)
 	if err := query.Find(&todos).Error; err != nil {
 		log.Printf("failed to get todos, error = %v", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
 		return
-	}
-	if size == 0 {
-		// 不分页时total=len(todos)
-		total = int64(len(todos))
 	}
 
 	todosResponse := make([]TodoResponse, len(todos))

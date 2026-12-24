@@ -161,7 +161,7 @@ Authorization: Bearer <token>
 | sort      | string  | `created_at` / `deadline`, 默认 `created_at` |
 | order     | string  | `asc` / `desc`, 默认 `desc`                  |
 | page      | integer | 1~1000, 默认 1                               |
-| size      | integer | 1~100, **不传表示不分页**                    |
+| size      | integer | 1~100, **不传默认为 50**                    |
 
 ### 示例账号
 
