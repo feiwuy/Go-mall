@@ -46,9 +46,9 @@ func ParseJWT(tokenstring string) (string, uint, uint, error) {
 	}
 
 	// 获取token
-	token, err := jwt.Parse(tokenstring, func(token *jwt.Token) (interface{}, error) {
-		// 类型断言, 判断token的签名方法是否正确
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+	token, err := jwt.Parse(tokenstring, func(token *jwt.Token) (any, error) {
+		// 判断token的签名方法是否正确
+		if token.Method != jwt.SigningMethodHS256 {
 			return nil, errors.New("unexpected signing method")
 		}
 		// 返回密钥
