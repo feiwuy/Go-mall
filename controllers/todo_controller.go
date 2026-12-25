@@ -193,7 +193,7 @@ func GetTodoByID(ctx *gin.Context) {
 
 func UpdateTodo(ctx *gin.Context) {
 	type Update struct {
-		Title     *string         `json:"title" binding:"required"`
+		Title     *string         `json:"title"`
 		Content   *string         `json:"content"`
 		Completed *bool           `json:"completed"`
 		Deadline  json.RawMessage `json:"deadline"`
