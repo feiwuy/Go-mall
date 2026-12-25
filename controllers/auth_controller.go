@@ -16,27 +16,31 @@ import (
 
 // Register 存储注册逻辑
 func Register(ctx *gin.Context) {
-	var user models.User
+	type Input struct {
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	var input Input
 
 	// 绑定数据给User
-	if err := ctx.ShouldBindJSON(&user); err != nil {
+	if err := ctx.ShouldBindJSON(&input); err != nil {
 		log.Printf("failed to bind user, err = %v:", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "非法请求"})
 		return
 	}
 
-	if user.Username == "" {
+	if input.Username == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "用户名不能为空"})
 		return
 	}
-	if len(user.Password) < 6 {
+	if len(input.Password) < 6 {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "密码至少6位"})
 		return
 	}
 
 	// 判断用户名是否被注册
 	var Count int64
-	if err := global.DB.Model(&models.User{}).Where("username = ?", user.Username).Count(&Count).Error; err != nil {
+	if err := global.DB.Model(&models.User{}).Where("username = ?", input.Username).Count(&Count).Error; err != nil {
 		log.Printf("failed to register, error = %v", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
 		return
@@ -47,7 +51,7 @@ func Register(ctx *gin.Context) {
 	}
 
 	// 将密码加密
-	hashedPwd, err := utils.HashPwd(user.Password)
+	hashedPwd, err := utils.HashPwd(input.Password)
 	if err != nil {
 		log.Printf("failed to hash pwd, error = %v", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
@@ -55,10 +59,10 @@ func Register(ctx *gin.Context) {
 	}
 
 	// 修改密码为加密后的
-	user.Password = hashedPwd
+	input.Password = hashedPwd
 
 	// 插入数据
-	if err := global.DB.Create(&user).Error; err != nil {
+	if err := global.DB.Create(&input).Error; err != nil {
 		// 当遇到两人同时注册一个用户名时可能出现并发问题,这时GORM会报ErrDuplicatedKey,我们可以在连接数据库时开启TranslateError把驱动错误(1062)转为GORM错误
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
 			ctx.JSON(http.StatusConflict, gin.H{"error": "该用户名已被占用"})
