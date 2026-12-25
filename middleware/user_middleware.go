@@ -2,6 +2,7 @@
 package middleware
 
 import (
+	"errors"
 	"gomall/global"
 	"gomall/models"
 	"gomall/utils"
@@ -9,6 +10,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 // AuthMiddleware 是一个鉴权中间件
@@ -39,10 +41,16 @@ func AuthMiddleware() gin.HandlerFunc {
 		// 判断用户是否被删除并获取id和ver
 		var user models.User
 		if err := global.DB.First(&user, userID).Error; err != nil {
-			log.Printf("failed to login, error = %v", err)
-			ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
-			ctx.Abort()
-			return
+			// 如果是token错误
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				ctx.JSON(http.StatusUnauthorized, gin.H{"error": "invalid token"})
+				return
+			} else {
+				log.Printf("failed to authorization, error = %v", err)
+				ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
+				ctx.Abort()
+				return
+			}
 		}
 
 		if ver != user.TokenVersion {
