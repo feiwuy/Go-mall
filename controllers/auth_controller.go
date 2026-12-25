@@ -208,6 +208,10 @@ func UpdateProfile(ctx *gin.Context) {
 	}
 
 	if err := global.DB.Save(&user).Error; err != nil {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			ctx.JSON(http.StatusConflict, gin.H{"error": "该用户名已被占用"})
+			return
+		}
 		log.Printf("failed to update, error = %v", err)
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "服务器错误,请稍后再试"})
 		return
